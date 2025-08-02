@@ -95,10 +95,22 @@ directory (Using single command)
 
 <img width="862" height="624" alt="Screenshot 2025-07-27 at 7 00 35 PM" src="https://github.com/user-attachments/assets/14da06c9-4cf8-4077-9ba7-d48ee628485d" />
 
-17. Create a file {my commands} inside {last name} directory and type all the commands that you
-had learned till date. 
+17. Create a file {my commands} inside {last name} directory and type all the commands that you had learned till date. 
+
+> * I have already created a directory with my lastname `singh` i will change the pwd to singh directory by: `cd singh`
+> * then i will create a new file named `mycommands` and type all the commands i've learned so far by: `cat > mycommands.txt`
+> * and to check the file content: `cat mycommands.txt`
+
+<img width="685" height="590" alt="Screenshot 2025-08-02 at 9 26 12 PM" src="https://github.com/user-attachments/assets/ae4c884e-d119-4004-b2c2-099cd31a997e" />
+
+<img width="685" height="532" alt="Screenshot 2025-08-02 at 9 26 44 PM" src="https://github.com/user-attachments/assets/e6161d2a-a5e5-4cdf-8728-1390fc0d484d" />
 
 18. Append current date to the above file. 
+
+> * `date >> mycommands.txt`
+
+<img width="685" height="568" alt="Screenshot 2025-08-02 at 9 29 31 PM" src="https://github.com/user-attachments/assets/a420d6ae-9121-49ea-8a01-337d865be3e0" />
+
 
 19. Create a 0byte sized file inside {last name} directory. 
 
