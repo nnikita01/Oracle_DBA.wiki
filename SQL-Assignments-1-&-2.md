@@ -1,3 +1,5 @@
+### SQL Assignments 1. 
+
 1. Select all columns from the EMPLOYEES table.
 
 <img width="1440" height="859" alt="Screenshot 2025-08-07 at 10 52 46 PM" src="https://github.com/user-attachments/assets/9fbed8e5-f64e-4fb0-9158-62948bc04145" />
@@ -93,3 +95,9 @@ Explaination:
 <img width="1440" height="859" alt="Screenshot 2025-08-08 at 12 30 58 AM" src="https://github.com/user-attachments/assets/1a033678-c051-45ed-adf8-3c37fbf5aac2" />
 
 <img width="1440" height="859" alt="Screenshot 2025-08-08 at 12 31 14 AM" src="https://github.com/user-attachments/assets/53983731-8cc2-4517-95cb-dec1a79f8c47" />
+
+***
+
+### SQL Assignments 2.
+
+1. 
