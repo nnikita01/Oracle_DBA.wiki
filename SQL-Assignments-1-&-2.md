@@ -100,4 +100,61 @@ Explaination:
 
 ### SQL Assignments 2.
 
-1. 
+1. Display the first name in uppercase for all employees.
+
+<img width="819" height="479" alt="Screenshot 2025-08-11 at 6 36 28 AM" src="https://github.com/user-attachments/assets/2b9241f6-a359-47b5-8377-3ea1be413992" />
+
+2.Show the last name in lowercase for all employees whose salary is greater than
+10000.
+
+<img width="819" height="479" alt="Screenshot 2025-08-11 at 6 38 44 AM" src="https://github.com/user-attachments/assets/3537d5cd-e091-4fa1-9dd0-2314d6a18d73" />
+
+<img width="819" height="479" alt="Screenshot 2025-08-11 at 6 38 58 AM" src="https://github.com/user-attachments/assets/af32e077-b528-4f52-a7cb-c7a10e1e54a8" />
+
+3.Display employee full names in the format LAST_NAME, First_Name.
+
+<img width="819" height="479" alt="Screenshot 2025-08-11 at 6 41 21 AM" src="https://github.com/user-attachments/assets/b3cb9f3c-fed9-45b9-9f9b-07730aa8af72" />
+
+4.Extract the first 4 characters of each employee's first name.
+
+<img width="819" height="479" alt="Screenshot 2025-08-11 at 6 44 10 AM" src="https://github.com/user-attachments/assets/39fc226a-fd1a-46da-967e-01a3ecf127f2" />
+
+5.Show the length of each employee's email address.
+
+<img width="819" height="479" alt="Screenshot 2025-08-11 at 6 46 49 AM" src="https://github.com/user-attachments/assets/888ece2f-f2b3-490c-b53d-1ad3f4f1f9bd" />
+
+6.Find employees whose first name ends with ‘n’.
+
+<img width="819" height="479" alt="Screenshot 2025-08-11 at 6 48 42 AM" src="https://github.com/user-attachments/assets/dc770f9f-06e9-403d-a886-85e76acbbd55" />
+
+7.Find the total number of employees in the Employee Table.
+
+<img width="819" height="479" alt="Screenshot 2025-08-11 at 6 49 55 AM" src="https://github.com/user-attachments/assets/2134c6c6-8413-44a7-9e5a-93f54dde9cc8" />
+
+8.Find the highest salary in the Employee Table.
+
+<img width="819" height="479" alt="Screenshot 2025-08-11 at 6 51 22 AM" src="https://github.com/user-attachments/assets/7e7e50bc-2ead-44e7-98c4-21493c60af13" />
+
+9.Find the lowest salary in the Employee Table.
+
+<img width="819" height="479" alt="Screenshot 2025-08-11 at 6 51 56 AM" src="https://github.com/user-attachments/assets/8505e757-9065-4d02-ad06-0ba65c5da358" />
+
+10.Display the total salary paid to all employees.
+
+<img width="819" height="479" alt="Screenshot 2025-08-11 at 6 52 45 AM" src="https://github.com/user-attachments/assets/08c8cec2-40c3-4b2d-9293-3c13f3f756c5" />
+
+11. Find the average salary in the Employees table
+
+<img width="819" height="479" alt="Screenshot 2025-08-11 at 6 53 34 AM" src="https://github.com/user-attachments/assets/473d8858-d343-400b-8043-e9464b380185" />
+
+12. Count how many employees have commission percentages recorded.
+
+<img width="819" height="479" alt="Screenshot 2025-08-11 at 6 54 48 AM" src="https://github.com/user-attachments/assets/26a40a55-8e26-40cc-ad91-02d0c7581bd6" />
+
+13.Find the number of distinct job IDs in the Employees table.
+
+14. Display the total number of departments in the Departments table.
+
+15.Find the sum of all salaries for department 50.
+
+<img width="819" height="479" alt="Screenshot 2025-08-11 at 6 59 28 AM" src="https://github.com/user-attachments/assets/0091808e-4d33-4ab3-ae82-70a55d6c479e" />
