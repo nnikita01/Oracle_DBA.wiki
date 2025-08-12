@@ -153,7 +153,11 @@ Explaination:
 
 13.Find the number of distinct job IDs in the Employees table.
 
+<img width="1163" height="851" alt="Screenshot 2025-08-12 at 5 24 32 PM" src="https://github.com/user-attachments/assets/3a6af7f9-5610-48a7-955b-62c93c06f14a" />
+
 14. Display the total number of departments in the Departments table.
+
+
 
 15.Find the sum of all salaries for department 50.
 
