@@ -162,3 +162,84 @@ Explaination:
 15.Find the sum of all salaries for department 50.
 
 <img width="819" height="479" alt="Screenshot 2025-08-11 at 6 59 28 AM" src="https://github.com/user-attachments/assets/0091808e-4d33-4ab3-ae82-70a55d6c479e" />
+
+***
+### SQL Assignments 3.
+
+1. Count the total number of employees.
+
+<img width="878" height="239" alt="Screenshot 2025-08-14 at 5 09 25 PM" src="https://github.com/user-attachments/assets/5b7269f7-57e2-4fa3-a7f6-177554c02bd4" />
+
+2. Get the average salary of all employees.
+
+<img width="878" height="239" alt="Screenshot 2025-08-14 at 5 11 52 PM" src="https://github.com/user-attachments/assets/491cd322-3284-4704-83b0-5009ce28cd06" />
+
+3. Find the maximum salary in the company.
+
+<img width="878" height="239" alt="Screenshot 2025-08-14 at 5 12 35 PM" src="https://github.com/user-attachments/assets/5123fa93-0992-4f53-add5-b86d21307e87" />
+
+4. Get the minimum salary in department 80.
+
+<img width="878" height="239" alt="Screenshot 2025-08-14 at 5 43 23 PM" src="https://github.com/user-attachments/assets/ee877a34-5dcf-4978-8ab8-ae32e7a49c2b" />
+
+5. Get total salary paid by each departments.
+
+<img width="878" height="432" alt="Screenshot 2025-08-14 at 5 49 23 PM" src="https://github.com/user-attachments/assets/832b681c-1918-41f1-a590-dd4b6dd7f07b" />
+
+6. Find number of employees per job title.
+
+<img width="878" height="567" alt="Screenshot 2025-08-14 at 5 51 15 PM" src="https://github.com/user-attachments/assets/9d32e29d-e4ed-4686-9f88-3b2b1c540af5" />
+
+7. Get average salary per department.
+
+<img width="878" height="435" alt="Screenshot 2025-08-14 at 5 52 46 PM" src="https://github.com/user-attachments/assets/956f605a-1618-42c1-a6ba-ba0ee85577ce" />
+
+8. Show departments with more than 5 employees.
+
+<img width="1167" height="233" alt="Screenshot 2025-08-14 at 5 55 05 PM" src="https://github.com/user-attachments/assets/49e356f0-4429-4dbb-a858-0857fc07c2f8" />
+
+9. Count how many managers exist.
+
+<img width="1316" height="485" alt="Screenshot 2025-08-14 at 7 40 32 PM" src="https://github.com/user-attachments/assets/297853c9-2184-4c54-af29-4cf3fd76ea80" />
+
+10. Get average commission percentage (excluding NULLs).
+
+<img width="1167" height="233" alt="Screenshot 2025-08-14 at 6 17 04 PM" src="https://github.com/user-attachments/assets/af46b9bd-6149-4117-a088-d654d1cdef2a" />
+
+11. Find job ID with highest average salary.
+
+<img width="1167" height="562" alt="Screenshot 2025-08-14 at 6 59 32 PM" src="https://github.com/user-attachments/assets/1355d343-12ec-4500-a025-9aa70c3ba557" />
+
+`BUT because we need job_id with highest average salary we will use **order by desc** at the end of the query`
+
+<img width="1167" height="581" alt="Screenshot 2025-08-14 at 7 03 31 PM" src="https://github.com/user-attachments/assets/0fb6ed76-86e0-4dcf-a61c-55f1ad604edc" />
+
+12. Show job IDs with more than 3 employees.
+
+<img width="1167" height="342" alt="Screenshot 2025-08-14 at 7 08 56 PM" src="https://github.com/user-attachments/assets/ec1b7ac6-f4cd-4fc8-84e0-1f4536e1d937" />
+
+13. Display department-wise minimum and maximum salaries.
+
+<img width="1316" height="489" alt="Screenshot 2025-08-14 at 7 17 05 PM" src="https://github.com/user-attachments/assets/b37c4150-ee64-4c84-a90d-7221d8140a28" />
+
+14. List the total number of departments.
+
+<img width="1316" height="206" alt="Screenshot 2025-08-14 at 7 29 45 PM" src="https://github.com/user-attachments/assets/96949059-fb04-4075-bdf5-3bee6ed7466b" />
+
+15. Find department with highest total salary paid.
+
+<img width="1316" height="485" alt="Screenshot 2025-08-14 at 7 33 37 PM" src="https://github.com/user-attachments/assets/3ce10f64-3462-473d-9a8c-3d3f3bb21c0a" />
+
+16. Get number of employees hired each year.
+
+17. List departments where average salary > 5000.
+
+<img width="1316" height="485" alt="Screenshot 2025-08-14 at 7 36 48 PM" src="https://github.com/user-attachments/assets/b9e6b65c-5a8f-4233-9b90-5e754ba30689" />
+
+18. Count employees with and without managers.
+
+19. Find number of employees hired in each month.
+
+20. Show employee count grouped by first letter of their last name.
+
+
