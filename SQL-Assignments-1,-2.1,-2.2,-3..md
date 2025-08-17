@@ -98,7 +98,7 @@ Explaination:
 
 ***
 
-### SQL Assignments 2.
+### SQL Assignments 2.1.
 
 1. Display the first name in uppercase for all employees.
 
@@ -164,7 +164,7 @@ Explaination:
 <img width="819" height="479" alt="Screenshot 2025-08-11 at 6 59 28 AM" src="https://github.com/user-attachments/assets/0091808e-4d33-4ab3-ae82-70a55d6c479e" />
 
 ***
-### SQL Assignments 3.
+### SQL Assignments 2.2.
 
 1. Count the total number of employees.
 
@@ -241,5 +241,19 @@ Explaination:
 19. Find number of employees hired in each month.
 
 20. Show employee count grouped by first letter of their last name.
+
+
+***
+
+### SQL Assignments 3.
+
+1. Join EMPLOYEES with DEPARTMENTS to show department names.
+
+<img width="1435" height="857" alt="Screenshot 2025-08-17 at 11 18 37 PM" src="https://github.com/user-attachments/assets/c38c9d69-8af6-4c4f-8aec-8caecf65c269" />
+
+
+2. Display employees with their manager’s full name.
+
+3. Show employee names along with job titles from JOBS table.
 
 
