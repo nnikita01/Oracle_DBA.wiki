@@ -249,11 +249,53 @@ Explaination:
 
 1. Join EMPLOYEES with DEPARTMENTS to show department names.
 
-<img width="1435" height="857" alt="Screenshot 2025-08-17 at 11 18 37 PM" src="https://github.com/user-attachments/assets/c38c9d69-8af6-4c4f-8aec-8caecf65c269" />
+`select e.employee_id, e.first_name, e.department_id, d.department_name from employees e inner join departments d on e.department_id = d.department_id`
+
+<img width="1440" height="863" alt="Screenshot 2025-08-19 at 12 07 29 AM" src="https://github.com/user-attachments/assets/162bd6fe-5363-4040-b3a6-72ce4e080e08" />
+
+<img width="1440" height="863" alt="Screenshot 2025-08-19 at 12 07 57 AM" src="https://github.com/user-attachments/assets/be15fdaa-c24e-4a6a-89a7-37327c662084" />
 
 
 2. Display employees with their manager’s full name.
 
+
+
 3. Show employee names along with job titles from JOBS table.
 
+`select e.employee_id, e.first_name || ' ' || e.last_name "Employee Names", e.job_id, j.job_title from employees e inner join jobs j
+  on e.job_id = j.job_id`
+
+<img width="1440" height="863" alt="Screenshot 2025-08-19 at 12 17 13 AM" src="https://github.com/user-attachments/assets/a2ee8f67-868f-4f74-831a-7e8252045c14" />
+
+<img width="1440" height="863" alt="Screenshot 2025-08-19 at 12 17 28 AM" src="https://github.com/user-attachments/assets/fcdfc2f9-089f-4627-86d4-9f2bb1b2c30a" />
+
+4. List employees along with department name and location.
+
+`select e.employee_id,e.first_name,d.department_name,l.city from employees e left join departments d on e.department_id = d.department_id
+ left join locations l on d.location_id = l.location_id order by employee_id`
+
+<img width="1440" height="863" alt="Screenshot 2025-08-19 at 12 52 47 AM" src="https://github.com/user-attachments/assets/10114395-d92e-4b12-b53b-740816051271" />
+
+<img width="1440" height="863" alt="Screenshot 2025-08-19 at 12 57 48 AM" src="https://github.com/user-attachments/assets/f84e8e43-067f-464a-b578-8acd00329add" />
+
+5. Show employees and the names of their managers {self-join}.
+
+
+
+6. Show employees in departments located in 'New York'.
+
+`select e.employee_id,e.first_name,d.department_name,l.city from employees e inner join departments d on e.department_id = d.department_id
+ inner join locations l on d.location_id = l.location_id where l.city like 'New York';`
+
+<img width="1440" height="140" alt="Screenshot 2025-08-19 at 1 17 54 AM" src="https://github.com/user-attachments/assets/7d261a6c-89e3-4e6b-acf6-39a09659b296" />
+
+7. List job title, employee name, and salary.
+
+`select j.job_title, e.first_name || ' ' || e.last_name "Employee Name", e.salary from jobs j inner join employees e on j.job_id = e.job_id;`
+
+<img width="1440" height="863" alt="Screenshot 2025-08-19 at 1 29 54 AM" src="https://github.com/user-attachments/assets/0481e3c0-74f3-4b1f-83b1-c32594d8b3be" />
+
+<img width="1440" height="863" alt="Screenshot 2025-08-19 at 1 30 05 AM" src="https://github.com/user-attachments/assets/dfd89252-629b-4bc1-8c4b-bdb02b5fc0fd" />
+
+8. Display departments with no employees.
 
