@@ -299,3 +299,107 @@ Explaination:
 
 8. Display departments with no employees.
 
+`select e.employee_id, e.first_name "Employee Name", d.department_id, d.department_name from employees e full join departments d on         e.department_id = d.department_id where e.employee_id is null and e.first_name is null;`
+
+<img width="1440" height="548" alt="Screenshot 2025-08-19 at 10 36 32 AM" src="https://github.com/user-attachments/assets/51ac2e17-f204-4756-b83b-0ad172932138" />
+
+9. List all employees and their managers, including employees without managers.
+
+
+10. Find the total salary by department and job title.
+
+` select d.department_id, d.department_name, j.job_title, sum(e.salary) "Total Salary"
+  from employees e inner join departments d on e.department_id = d.department_id
+  inner join jobs j on e.job_id = j.job_id
+  group by d.department_id, d.department_name, j.job_title
+  order by d.department_id,j.job_title;`
+
+<img width="1440" height="858" alt="Screenshot 2025-08-19 at 11 19 20 AM" src="https://github.com/user-attachments/assets/3c6d2a43-80b5-4306-8e84-5cc3bbdce29e" />
+
+11. Get employees who work in the same department as 'Steven King'.
+
+`select employee_id, first_name || ' ' || last_name "Full Name", department_id from employees where department_id
+ = (select department_id from employees where first_name = 'Steven' and last_name = 'King');`
+
+<img width="1439" height="231" alt="Screenshot 2025-08-19 at 1 30 48 PM" src="https://github.com/user-attachments/assets/c3869c3a-13a3-4994-926b-c174b595fe46" />
+
+
+12. Find employees who have the same job title as their manager.
+
+13. Show employees whose salary is more than their manager's.
+
+` select e.employee_id, e.first_name, e.salary, e.manager_id, m.first_name "Manager Name", m.salary "Manager Salary" from employees e
+  inner join employees m on e.manager_id = m.employee_id where e.salary > m.salary;`
+
+<img width="1433" height="180" alt="Screenshot 2025-08-19 at 2 03 43 PM" src="https://github.com/user-attachments/assets/d823bd86-5201-47d8-8453-0795c9b30583" />
+
+14. List employees who share the same hire date.
+
+15. Show employees who don’t belong to any department.
+
+`select e.employee_id, e.first_name "Employee Name", e.department_id, d.department_name from employees e left join departments d on e.department_id = d.department_id where d.department_id is null;`
+
+<img width="1440" height="173" alt="Screenshot 2025-08-19 at 2 37 27 PM" src="https://github.com/user-attachments/assets/449b4735-3505-4d24-8db4-784ec00cff7d" />
+
+16. Get job titles with no employees.
+
+`select j.job_id, j.job_title, e.employee_id, e.first_name "Employee Name" from jobs j left join employees e on j.job_id = e.job_id
+ where e.employee_id is null;`
+
+<img width="1440" height="133" alt="Screenshot 2025-08-19 at 2 42 16 PM" src="https://github.com/user-attachments/assets/91fe63c6-ced1-44e5-af4c-193802d25fef" />
+
+17. Display a list of departments and their employee count.
+
+`select d.department_id,d.department_name,count(e.employee_id) from departments d left join employees e on d.department_id
+  =e.department_id group by d.department_id,d.department_name order by d.department_id;`
+
+<img width="1440" height="873" alt="Screenshot 2025-08-19 at 3 10 57 PM" src="https://github.com/user-attachments/assets/79aa391a-721f-46ac-a6ba-47afbab55cd9" />
+
+18. List employees along with department name and job title.
+
+`select e.employee_id,e.first_name,e.department_id,d.department_name,j.job_title from employees e inner join departments d on
+ e.department_id=d.department_id
+ inner join jobs j on e.job_id = j.job_id order by e.employee_id;`
+
+<img width="1440" height="865" alt="Screenshot 2025-08-19 at 3 18 22 PM" src="https://github.com/user-attachments/assets/8308be61-e6bb-418f-8296-cfad0e21b9e6" />
+
+<img width="1440" height="859" alt="Screenshot 2025-08-19 at 3 19 48 PM" src="https://github.com/user-attachments/assets/ce5d4946-99b7-44e9-b81e-1a7646a7eb9e" />
+
+19. Display the name of the department for each employee.
+
+`select e.employee_id, e.first_name, e.department_id, d.department_name from employees e left join departments d on e.department_id =       d.department_id;`
+
+<img width="1440" height="859" alt="Screenshot 2025-08-19 at 3 33 00 PM" src="https://github.com/user-attachments/assets/837cdbfd-d4f9-4770-9851-00cfa5b617ef" />
+
+<img width="1440" height="859" alt="Screenshot 2025-08-19 at 3 33 10 PM" src="https://github.com/user-attachments/assets/e80fb484-b345-405b-a371-4da9042dca50" />
+
+20. Find employees who earn more than the average salary.
+
+`select employee_id,first_name || ' ' || last_name "Employee Full Name", salary from employees where salary > (select avg(salary) from employees);`
+
+<img width="1440" height="859" alt="Screenshot 2025-08-19 at 3 41 21 PM" src="https://github.com/user-attachments/assets/3286806b-aa6d-4e78-a105-96281b7255c2" />
+
+<img width="1440" height="711" alt="Screenshot 2025-08-19 at 3 41 48 PM" src="https://github.com/user-attachments/assets/2f98cc6d-0095-4dac-9c5c-09ad9526fa57" />
+
+21. Show employee(s) with the second highest salary.
+
+`select employee_id, first_name, salary, department_id from employees where salary = (select max(salary) from employees where salary < (select max(salary) from employees));`
+
+<img width="1440" height="194" alt="Screenshot 2025-08-19 at 3 45 12 PM" src="https://github.com/user-attachments/assets/67f71ff1-660e-42ee-bfcb-bdac051df49f" />
+
+22.  List employees in the same department as ‘Neena Kochhar’.
+
+`select employee_id,first_name,last_name,department_id from employees where department_id = (select department_id from employees where      first_name ='Neena' and last_name ='Kochhar');`
+
+<img width="1440" height="208" alt="Screenshot 2025-08-19 at 3 57 46 PM" src="https://github.com/user-attachments/assets/52923a48-3f34-4154-9376-431ca55d5698" />
+
+23. Get employees with the same job as employee_id = 101.
+
+24. Show employees whose salary is above average in their department.
+
+`select employee_id, first_name, salary, department_id
+from employees ,(select department_id deptno, avg(salary) sal from employees group by department_id) where department_id = deptno and salary > sal;`
+
+<img width="1440" height="602" alt="Screenshot 2025-08-19 at 4 06 40 PM" src="https://github.com/user-attachments/assets/06209157-49ae-4b5d-8cdb-126d24b17daa" />
+
+<img width="1440" height="770" alt="Screenshot 2025-08-19 at 4 06 58 PM" src="https://github.com/user-attachments/assets/3a0731aa-56f3-44cc-b7f6-bf466877f467" />
