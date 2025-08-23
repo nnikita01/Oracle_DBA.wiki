@@ -2,6 +2,8 @@
 
 1. Select all columns from the EMPLOYEES table.
 
+`select * from employees;`
+
 <img width="1440" height="859" alt="Screenshot 2025-08-07 at 10 52 46 PM" src="https://github.com/user-attachments/assets/9fbed8e5-f64e-4fb0-9158-62948bc04145" />
 
 <img width="1440" height="859" alt="Screenshot 2025-08-07 at 10 53 02 PM" src="https://github.com/user-attachments/assets/ae16a24f-9160-4326-9796-5297d905077f" />
@@ -10,44 +12,70 @@
 
 2. Retrieve the first and last names of all employees.
 
+`select first_name, last_name from employees;`
+
 <img width="1440" height="859" alt="Screenshot 2025-08-07 at 10 55 41 PM" src="https://github.com/user-attachments/assets/88d3ea80-964c-4aa1-a757-b37d84818353" />
 
 <img width="1440" height="859" alt="Screenshot 2025-08-07 at 10 55 58 PM" src="https://github.com/user-attachments/assets/1ff83ae3-6f83-4856-ac6f-b2c058f8682c" />
 
 3. Show all employees whose salary greater then 4000 or less then 14000.
 
-<img width="1440" height="859" alt="Screenshot 2025-08-07 at 11 07 35 PM" src="https://github.com/user-attachments/assets/b3a152dd-b8b0-4879-8e69-b5428f63b88e" />
+`select * from employees where salary >4000 and salary <14000;`
 
-<img width="1440" height="859" alt="Screenshot 2025-08-07 at 11 08 20 PM" src="https://github.com/user-attachments/assets/5e7b9456-0687-4fde-a140-5c41a6222bf8" />
+<img width="1440" height="841" alt="Screenshot 2025-08-23 at 10 50 12 PM" src="https://github.com/user-attachments/assets/cd4f79d9-2e86-46b5-bbbf-a08ea282429f" />
+
+<img width="1440" height="841" alt="Screenshot 2025-08-23 at 10 50 40 PM" src="https://github.com/user-attachments/assets/c40fba85-814d-4c04-b39e-98bdbd02cc46" />
+
+<img width="1440" height="856" alt="Screenshot 2025-08-23 at 10 51 10 PM" src="https://github.com/user-attachments/assets/81318344-ece5-41b8-8b4d-37ea653c5536" />
 
 4. List employees whose salary is greater than 5000.
 
-<img width="1440" height="859" alt="Screenshot 2025-08-07 at 11 40 24 PM" src="https://github.com/user-attachments/assets/3f63c5ab-0527-4e01-8fd6-14287c0cbae3" />
+`select employee_id, first_name, salary from employees where salary >5000;`
 
-<img width="1440" height="859" alt="Screenshot 2025-08-07 at 11 40 39 PM" src="https://github.com/user-attachments/assets/f34d2ef7-4ee3-4fba-a1a3-35090bf008d2" />
+<img width="1440" height="856" alt="Screenshot 2025-08-23 at 10 53 50 PM" src="https://github.com/user-attachments/assets/7a337086-7032-4736-8121-d17613272da6" />
+
+<img width="1440" height="856" alt="Screenshot 2025-08-23 at 10 54 00 PM" src="https://github.com/user-attachments/assets/7f97351b-b3cd-4ab5-bbbd-75e269c8f6e0" />
+
 
 5. Find employees who work in department 90.
 
-<img width="1440" height="859" alt="Screenshot 2025-08-07 at 11 42 26 PM" src="https://github.com/user-attachments/assets/5eb17e32-68f6-4cd9-b194-d521b2092c8f" />
+`select employee_id, first_name, salary, department_id from employees where department_id =90;`
+
+<img width="1071" height="165" alt="Screenshot 2025-08-23 at 10 55 29 PM" src="https://github.com/user-attachments/assets/90d414d7-5c5b-43e8-8e67-603fa6c7c483" />
 
 6. Display employees whose job_id is 'MAN'. 
 
-7. List employees without department .
+` select employee_id,first_name,salary,department_id,job_id from employees where job_id like '%MAN%';`
 
-<img width="1440" height="859" alt="Screenshot 2025-08-07 at 11 51 25 PM" src="https://github.com/user-attachments/assets/20f03f5e-215f-46d8-a4be-6e36eb2508c4" />
+<img width="1166" height="408" alt="Screenshot 2025-08-23 at 11 00 04 PM" src="https://github.com/user-attachments/assets/1b198e9c-b546-4f50-968f-b6a9f20f262b" />
+
+7. List employees without department .
+`select employee_id, first_name, department_id from employees where department_id is null;`
+
+<img width="1319" height="140" alt="Screenshot 2025-08-23 at 11 02 33 PM" src="https://github.com/user-attachments/assets/8cd8cdd2-74d1-4b1c-8ef6-1df7563ae0bc" />
 
 8. Show employees with a commission percentage.
 
-<img width="1440" height="859" alt="Screenshot 2025-08-07 at 11 56 54 PM" src="https://github.com/user-attachments/assets/25d09e1e-48a2-4542-93b3-cef210b4b50b" />
+` select employee_id,first_name, commission_pct from employees where commission_pct is not null;`
+
+<img width="1440" height="856" alt="Screenshot 2025-08-23 at 11 04 17 PM" src="https://github.com/user-attachments/assets/5248cc08-1ddc-4dab-9f7a-78c5674f7446" />
+
+<img width="1440" height="856" alt="Screenshot 2025-08-23 at 11 04 28 PM" src="https://github.com/user-attachments/assets/dd2c31fb-6234-4b1a-800d-a4d56eb27862" />
 
 9. Get employees without a manager.
 
-10. Retrieve employee names and salaries, PF 10% of salary, HRA 12% of Salary and Total
-Salary = Salary +HRA-PF.
+`select employee_id,first_name,manager_id from employees where manager_id is null;`
 
-<img width="1440" height="859" alt="Screenshot 2025-08-08 at 12 09 21 AM" src="https://github.com/user-attachments/assets/cb07e6bf-d64d-4e56-98d3-f4ab763c98dc" />
+<img width="1440" height="143" alt="Screenshot 2025-08-23 at 11 05 52 PM" src="https://github.com/user-attachments/assets/faa0e86a-0691-4e40-b053-dd4b3b450d22" />
 
-<img width="1440" height="859" alt="Screenshot 2025-08-08 at 12 10 02 AM" src="https://github.com/user-attachments/assets/89ff8daa-bfb2-4088-8ae6-01a99411617a" />
+
+10. Retrieve employee names and salaries, PF 10% of salary, HRA 12% of Salary and Total Salary = Salary +HRA-PF.
+
+` select employee_id,first_name,salary, salary * 0.1 "PF", salary * .12 "HRA", (salary + (salary * .12) - (salary * 0.1)) "Total Salary" from employees;`
+
+<img width="1440" height="856" alt="Screenshot 2025-08-23 at 11 13 26 PM" src="https://github.com/user-attachments/assets/e60f82bf-af20-48e3-aebb-bf5ee39e5e2a" />
+
+<img width="1440" height="856" alt="Screenshot 2025-08-23 at 11 14 09 PM" src="https://github.com/user-attachments/assets/086b93fc-c78f-454d-a198-32098356681e" />
 
 Explaination:
 	•	PF = 10% of salary → salary * 0.10
@@ -56,45 +84,71 @@ Explaination:
 
 11. Select the employees whose last name start with ‘L’
 
-<img width="1440" height="859" alt="Screenshot 2025-08-08 at 12 13 52 AM" src="https://github.com/user-attachments/assets/167e2597-fa00-445c-805a-fa4131d60523" />
+` select employee_id, first_name, last_name from employees where last_name like 'L%';`
+
+<img width="1440" height="245" alt="Screenshot 2025-08-23 at 11 17 17 PM" src="https://github.com/user-attachments/assets/7ea291d0-f04c-4a2b-81b7-2b1c1a61da5d" />
 
 12. Select job IDs from employees table.
 
-<img width="1440" height="859" alt="Screenshot 2025-08-08 at 12 15 11 AM" src="https://github.com/user-attachments/assets/c74ab492-252b-473e-bd8d-c0a159da6b36" />
+`select job_id from employees;`
+
+<img width="1440" height="857" alt="Screenshot 2025-08-23 at 11 19 35 PM" src="https://github.com/user-attachments/assets/644775ad-e30f-48be-b976-b93cef3d41ca" />
+
+<img width="1440" height="857" alt="Screenshot 2025-08-23 at 11 19 51 PM" src="https://github.com/user-attachments/assets/e75bfec5-22ba-4e77-b00e-f6dda098e37b" />
 
 13. Find the employees in department 50.
 
-<img width="1440" height="859" alt="Screenshot 2025-08-08 at 12 16 37 AM" src="https://github.com/user-attachments/assets/0a12ad51-b6a2-4fe7-81f8-a8d4f23224b8" />
+`select employee_id,first_name,salary,department_id from employees where department_id =50;`
 
-<img width="1440" height="859" alt="Screenshot 2025-08-08 at 12 16 53 AM" src="https://github.com/user-attachments/assets/3ca02e21-529b-4bda-9887-9ac3bf83255d" />
+<img width="1440" height="857" alt="Screenshot 2025-08-23 at 11 21 34 PM" src="https://github.com/user-attachments/assets/df96a2c1-d7fa-4d65-8da1-016091724767" />
 
 14. List employees with first names starting with 'A'.
 
-<img width="1440" height="859" alt="Screenshot 2025-08-08 at 12 18 28 AM" src="https://github.com/user-attachments/assets/e30e5cbe-565e-4f0e-b41f-f3a9f2a53039" />
+`select employee_id,first_name from employees where first_name like 'A%';`
+
+<img width="1440" height="351" alt="Screenshot 2025-08-23 at 11 23 05 PM" src="https://github.com/user-attachments/assets/313b5759-2b01-4fe1-a306-fc957e4756bf" />
 
 15. Find employees whose names contain the letter 'e'. 
 
+`select employee_id, first_name || ' ' || last_name "Full Name" from employees where first_name like '%e%' or last_name like '%e%';`
+
+<img width="1440" height="856" alt="Screenshot 2025-08-23 at 11 26 58 PM" src="https://github.com/user-attachments/assets/541a0ea4-f753-470b-92c2-494a0e565b6a" />
+
 16. Display employees having First Name start with ‘P’ and working in department 80.
 
-<img width="1440" height="859" alt="Screenshot 2025-08-08 at 12 22 29 AM" src="https://github.com/user-attachments/assets/26b40a9c-79af-4a42-b18f-260172991667" />
+`select employee_id,first_name,department_id from employees where first_name like 'P%' and department_id =80;`
+
+<img width="1173" height="184" alt="Screenshot 2025-08-23 at 11 30 12 PM" src="https://github.com/user-attachments/assets/68c9110b-e3ea-4b6e-8179-7a2af2a7b5e0" />
 
 17. Show the full name (first + last name) of each employee.
 
-<img width="1440" height="859" alt="Screenshot 2025-08-08 at 12 24 45 AM" src="https://github.com/user-attachments/assets/e0e17cef-d485-4997-87ee-7b9560515752" />
+` select first_name || ' ' || last_name "Full Name" from employees;`
 
-<img width="1440" height="859" alt="Screenshot 2025-08-08 at 12 26 19 AM" src="https://github.com/user-attachments/assets/ade51563-908d-46c7-9eed-9218049e506e" />
+<img width="1440" height="856" alt="Screenshot 2025-08-23 at 11 32 24 PM" src="https://github.com/user-attachments/assets/363f2f21-1098-49ea-822d-1a63e0d15c18" />
+
+<img width="1440" height="856" alt="Screenshot 2025-08-23 at 11 33 04 PM" src="https://github.com/user-attachments/assets/4c26c676-2a9d-450b-b0a0-1421bedb3bae" />
 
 18. List employees where the salary is between 3000 and 6000.
 
+`select employee_id,first_name,salary from employees where salary >3000 and salary <6000;`
+
+<img width="1440" height="856" alt="Screenshot 2025-08-23 at 11 41 03 PM" src="https://github.com/user-attachments/assets/6fd03303-1d31-4f15-a723-4d128eb73a01" />
+
 19. Show the employee’s first name who receive a commission.
 
-<img width="1440" height="859" alt="Screenshot 2025-08-08 at 12 29 39 AM" src="https://github.com/user-attachments/assets/2e980dc3-6a3a-4d75-8baa-478c9a251a96" />
+`select employee_id,first_name "Employee First Name", commission_pct from employees where commission_pct is not null;`
+
+<img width="1440" height="856" alt="Screenshot 2025-08-23 at 11 46 29 PM" src="https://github.com/user-attachments/assets/f6e2d3b6-e0fc-41c3-bf89-a17bd974dc3d" />
+
+<img width="1437" height="145" alt="Screenshot 2025-08-23 at 11 47 26 PM" src="https://github.com/user-attachments/assets/83b7c057-d262-4544-9894-d6436e327330" />
 
 20. List employees who don’t receive a commission.
 
-<img width="1440" height="859" alt="Screenshot 2025-08-08 at 12 30 58 AM" src="https://github.com/user-attachments/assets/1a033678-c051-45ed-adf8-3c37fbf5aac2" />
+` select employee_id,first_name,commission_pct from employees where commission_pct is null;`
 
-<img width="1440" height="859" alt="Screenshot 2025-08-08 at 12 31 14 AM" src="https://github.com/user-attachments/assets/53983731-8cc2-4517-95cb-dec1a79f8c47" />
+<img width="1440" height="856" alt="Screenshot 2025-08-23 at 11 49 23 PM" src="https://github.com/user-attachments/assets/63d68c86-0ee1-42c6-ad30-2a785635f4d7" />
+
+<img width="1440" height="856" alt="Screenshot 2025-08-23 at 11 49 38 PM" src="https://github.com/user-attachments/assets/8e999cc9-0554-48b7-a885-a0905013d4d4" />
 
 ***
 
@@ -102,64 +156,98 @@ Explaination:
 
 1. Display the first name in uppercase for all employees.
 
-<img width="819" height="479" alt="Screenshot 2025-08-11 at 6 36 28 AM" src="https://github.com/user-attachments/assets/2b9241f6-a359-47b5-8377-3ea1be413992" />
+`select employee_id, upper(first_name) from employees;`
 
-2.Show the last name in lowercase for all employees whose salary is greater than
-10000.
+<img width="1440" height="856" alt="Screenshot 2025-08-23 at 11 53 34 PM" src="https://github.com/user-attachments/assets/f8589f95-1374-46b1-b0cf-55f351990abd" />
 
-<img width="819" height="479" alt="Screenshot 2025-08-11 at 6 38 44 AM" src="https://github.com/user-attachments/assets/3537d5cd-e091-4fa1-9dd0-2314d6a18d73" />
+2.Show the last name in lowercase for all employees whose salary is greater than 10000.
 
-<img width="819" height="479" alt="Screenshot 2025-08-11 at 6 38 58 AM" src="https://github.com/user-attachments/assets/af32e077-b528-4f52-a7cb-c7a10e1e54a8" />
+`select employee_id, last_name, lower(last_name), salary from employees where salary >10000;`
+
+<img width="1440" height="503" alt="Screenshot 2025-08-23 at 11 56 05 PM" src="https://github.com/user-attachments/assets/d5ba2ccf-649f-4dc6-b8a6-b63403b4d060" />
 
 3.Display employee full names in the format LAST_NAME, First_Name.
 
-<img width="819" height="479" alt="Screenshot 2025-08-11 at 6 41 21 AM" src="https://github.com/user-attachments/assets/b3cb9f3c-fed9-45b9-9f9b-07730aa8af72" />
+`select employee_id, last_name || ' ' || first_name "Full Name" from employees;`
+
+<img width="1440" height="856" alt="Screenshot 2025-08-23 at 11 58 38 PM" src="https://github.com/user-attachments/assets/c232eb48-5c28-44f4-9824-ccd788e00328" />
+
+<img width="1440" height="856" alt="Screenshot 2025-08-23 at 11 59 17 PM" src="https://github.com/user-attachments/assets/684a446d-1cf1-427f-a654-e8782fd27c21" />
 
 4.Extract the first 4 characters of each employee's first name.
 
-<img width="819" height="479" alt="Screenshot 2025-08-11 at 6 44 10 AM" src="https://github.com/user-attachments/assets/39fc226a-fd1a-46da-967e-01a3ecf127f2" />
+`select employee_id, first_name, substr(first_name,1,4) from employees;`
+
+<img width="1440" height="856" alt="Screenshot 2025-08-24 at 12 07 49 AM" src="https://github.com/user-attachments/assets/3d95f9b0-c721-4dfe-867d-888eb40dbd8f" />
+
+<img width="1440" height="856" alt="Screenshot 2025-08-24 at 12 08 01 AM" src="https://github.com/user-attachments/assets/f58ad1f1-86ba-4fb8-aebc-50ddf256e9f1" />
+
 
 5.Show the length of each employee's email address.
 
-<img width="819" height="479" alt="Screenshot 2025-08-11 at 6 46 49 AM" src="https://github.com/user-attachments/assets/888ece2f-f2b3-490c-b53d-1ad3f4f1f9bd" />
+`select employee_id,first_name,email,length(email) from employees;`
+
+<img width="1440" height="856" alt="Screenshot 2025-08-24 at 12 09 39 AM" src="https://github.com/user-attachments/assets/8e8e3ce1-abd6-4a22-aceb-095f943c89b6" />
+
+<img width="1440" height="856" alt="Screenshot 2025-08-24 at 12 10 24 AM" src="https://github.com/user-attachments/assets/e30044f5-e402-461f-94f6-003e9fd31829" />
 
 6.Find employees whose first name ends with ‘n’.
 
-<img width="819" height="479" alt="Screenshot 2025-08-11 at 6 48 42 AM" src="https://github.com/user-attachments/assets/dc770f9f-06e9-403d-a886-85e76acbbd55" />
+`select employee_id, first_name from employees where first_name like '_%n';`
+
+<img width="1440" height="599" alt="Screenshot 2025-08-24 at 12 11 59 AM" src="https://github.com/user-attachments/assets/fe5fc3af-cd4d-42fb-a50e-188774c1b633" />
 
 7.Find the total number of employees in the Employee Table.
 
-<img width="819" height="479" alt="Screenshot 2025-08-11 at 6 49 55 AM" src="https://github.com/user-attachments/assets/2134c6c6-8413-44a7-9e5a-93f54dde9cc8" />
+`select count(employee_id) from employees;`
+
+<img width="1440" height="166" alt="Screenshot 2025-08-24 at 12 14 14 AM" src="https://github.com/user-attachments/assets/dc8fc375-34c1-4475-92aa-eefd65731091" />
 
 8.Find the highest salary in the Employee Table.
 
-<img width="819" height="479" alt="Screenshot 2025-08-11 at 6 51 22 AM" src="https://github.com/user-attachments/assets/7e7e50bc-2ead-44e7-98c4-21493c60af13" />
+`select max(salary) from employees;`
+
+<img width="1440" height="166" alt="Screenshot 2025-08-24 at 12 15 41 AM" src="https://github.com/user-attachments/assets/470f8412-0234-489d-aa4a-94f8a65987ab" />
 
 9.Find the lowest salary in the Employee Table.
 
-<img width="819" height="479" alt="Screenshot 2025-08-11 at 6 51 56 AM" src="https://github.com/user-attachments/assets/8505e757-9065-4d02-ad06-0ba65c5da358" />
+`select min(salary) from employees;`
+
+<img width="1440" height="166" alt="Screenshot 2025-08-24 at 12 16 54 AM" src="https://github.com/user-attachments/assets/b83880bd-89be-4270-af86-e3ebb6bd413f" />
 
 10.Display the total salary paid to all employees.
 
-<img width="819" height="479" alt="Screenshot 2025-08-11 at 6 52 45 AM" src="https://github.com/user-attachments/assets/08c8cec2-40c3-4b2d-9293-3c13f3f756c5" />
+`select sum(salary) from employees;`
+
+<img width="1440" height="166" alt="Screenshot 2025-08-24 at 12 18 47 AM" src="https://github.com/user-attachments/assets/5b7a50ab-ed01-413b-a433-c67fb88d2f27" />
 
 11. Find the average salary in the Employees table
 
-<img width="819" height="479" alt="Screenshot 2025-08-11 at 6 53 34 AM" src="https://github.com/user-attachments/assets/473d8858-d343-400b-8043-e9464b380185" />
+`select avg(salary) from employees;`
+
+<img width="1440" height="166" alt="Screenshot 2025-08-24 at 12 19 33 AM" src="https://github.com/user-attachments/assets/a6ce5328-b6c5-41f8-a0df-0576bcf77901" />
 
 12. Count how many employees have commission percentages recorded.
+
+` select count(commission_pct) from employees;`
 
 <img width="819" height="479" alt="Screenshot 2025-08-11 at 6 54 48 AM" src="https://github.com/user-attachments/assets/26a40a55-8e26-40cc-ad91-02d0c7581bd6" />
 
 13.Find the number of distinct job IDs in the Employees table.
 
+` select count(commission_pct) from employees;`
+
 <img width="1163" height="851" alt="Screenshot 2025-08-12 at 5 24 32 PM" src="https://github.com/user-attachments/assets/3a6af7f9-5610-48a7-955b-62c93c06f14a" />
 
 14. Display the total number of departments in the Departments table.
 
+`select count(department_id) from departments;`
 
+<img width="1435" height="184" alt="Screenshot 2025-08-24 at 12 24 33 AM" src="https://github.com/user-attachments/assets/b143d40f-247b-4651-8dd0-ab5088dd5aa0" />
 
 15.Find the sum of all salaries for department 50.
+
+` select sum(salary) from employees where department_id =50;`
 
 <img width="819" height="479" alt="Screenshot 2025-08-11 at 6 59 28 AM" src="https://github.com/user-attachments/assets/0091808e-4d33-4ab3-ae82-70a55d6c479e" />
 
