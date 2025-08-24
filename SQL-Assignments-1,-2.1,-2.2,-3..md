@@ -256,79 +256,116 @@ Explaination:
 
 1. Count the total number of employees.
 
-<img width="878" height="239" alt="Screenshot 2025-08-14 at 5 09 25 PM" src="https://github.com/user-attachments/assets/5b7269f7-57e2-4fa3-a7f6-177554c02bd4" />
+`select count(employee_id) from employees;`
+
+<img width="1440" height="166" alt="Screenshot 2025-08-24 at 2 50 23 PM" src="https://github.com/user-attachments/assets/3d4d2651-2dff-4db7-be20-1957dff15d33" />
 
 2. Get the average salary of all employees.
 
-<img width="878" height="239" alt="Screenshot 2025-08-14 at 5 11 52 PM" src="https://github.com/user-attachments/assets/491cd322-3284-4704-83b0-5009ce28cd06" />
+`select avg(salary) from employees;`
+
+<img width="1440" height="166" alt="Screenshot 2025-08-24 at 2 51 29 PM" src="https://github.com/user-attachments/assets/b92bafab-d671-4aa1-9c9b-87c3be1cdcd2" />
 
 3. Find the maximum salary in the company.
 
-<img width="878" height="239" alt="Screenshot 2025-08-14 at 5 12 35 PM" src="https://github.com/user-attachments/assets/5123fa93-0992-4f53-add5-b86d21307e87" />
+`select max(salary) from employees;`
+
+<img width="1440" height="166" alt="Screenshot 2025-08-24 at 2 52 44 PM" src="https://github.com/user-attachments/assets/b009e451-f8e7-46b8-b8e1-6329db0923b4" />
 
 4. Get the minimum salary in department 80.
 
-<img width="878" height="239" alt="Screenshot 2025-08-14 at 5 43 23 PM" src="https://github.com/user-attachments/assets/ee877a34-5dcf-4978-8ab8-ae32e7a49c2b" />
+`select min(salary) from employees where department_id =80;`
+
+<img width="1440" height="166" alt="Screenshot 2025-08-24 at 2 56 47 PM" src="https://github.com/user-attachments/assets/eab8bc43-a677-4fff-b9b8-be1ce070b836" />
 
 5. Get total salary paid by each departments.
 
-<img width="878" height="432" alt="Screenshot 2025-08-14 at 5 49 23 PM" src="https://github.com/user-attachments/assets/832b681c-1918-41f1-a590-dd4b6dd7f07b" />
+`select sum(salary), department_id from employees group by department_id;`
+
+<img width="1440" height="455" alt="Screenshot 2025-08-24 at 2 58 45 PM" src="https://github.com/user-attachments/assets/bb2205d8-ae77-45c2-915d-39815fa793e0" />
 
 6. Find number of employees per job title.
 
-<img width="878" height="567" alt="Screenshot 2025-08-14 at 5 51 15 PM" src="https://github.com/user-attachments/assets/9d32e29d-e4ed-4686-9f88-3b2b1c540af5" />
+`select count(employee_id), job_id from employees group by job_id;`
+
+<img width="1440" height="556" alt="Screenshot 2025-08-24 at 3 02 28 PM" src="https://github.com/user-attachments/assets/c474c3d4-fd07-4693-847d-871232174921" />
 
 7. Get average salary per department.
 
-<img width="878" height="435" alt="Screenshot 2025-08-14 at 5 52 46 PM" src="https://github.com/user-attachments/assets/956f605a-1618-42c1-a6ba-ba0ee85577ce" />
+`select avg(salary), department_id from employees group by department_id order by department_id asc;`
+
+<img width="1440" height="482" alt="Screenshot 2025-08-24 at 3 05 40 PM" src="https://github.com/user-attachments/assets/0e2fd293-f7b3-442c-8e3e-6d19e8b81d5d" />
 
 8. Show departments with more than 5 employees.
 
-<img width="1167" height="233" alt="Screenshot 2025-08-14 at 5 55 05 PM" src="https://github.com/user-attachments/assets/49e356f0-4429-4dbb-a858-0857fc07c2f8" />
+`select count(employee_id), department_id from employees group by department_id having count(employee_id) >5;`
+
+<img width="1440" height="219" alt="Screenshot 2025-08-24 at 3 08 52 PM" src="https://github.com/user-attachments/assets/1dff2c44-9e42-483b-be4e-4d6eb7912d51" />
 
 9. Count how many managers exist.
 
-<img width="1316" height="485" alt="Screenshot 2025-08-14 at 7 40 32 PM" src="https://github.com/user-attachments/assets/297853c9-2184-4c54-af29-4cf3fd76ea80" />
+`select count(distinct(manager_id)) from employees where manager_id is not null;`
+
+<img width="1440" height="159" alt="Screenshot 2025-08-24 at 3 18 43 PM" src="https://github.com/user-attachments/assets/e892fd50-f650-47ca-9f22-144aae741c9f" />
 
 10. Get average commission percentage (excluding NULLs).
 
-<img width="1167" height="233" alt="Screenshot 2025-08-14 at 6 17 04 PM" src="https://github.com/user-attachments/assets/af46b9bd-6149-4117-a088-d654d1cdef2a" />
+`select avg(commission_pct) from employees where commission_pct is not null;`
+
+<img width="1440" height="159" alt="Screenshot 2025-08-24 at 3 21 05 PM" src="https://github.com/user-attachments/assets/f08d5803-0737-4a7a-b4ff-fc125d7a403d" />
 
 11. Find job ID with highest average salary.
 
-<img width="1167" height="562" alt="Screenshot 2025-08-14 at 6 59 32 PM" src="https://github.com/user-attachments/assets/1355d343-12ec-4500-a025-9aa70c3ba557" />
+`select avg(salary), job_id from employees group by job_id order by avg(salary) desc;`
+`because we need job_id with highest average salary we will use **order by desc** at the end of the query`
 
-`BUT because we need job_id with highest average salary we will use **order by desc** at the end of the query`
-
-<img width="1167" height="581" alt="Screenshot 2025-08-14 at 7 03 31 PM" src="https://github.com/user-attachments/assets/0fb6ed76-86e0-4dcf-a61c-55f1ad604edc" />
+<img width="1440" height="598" alt="Screenshot 2025-08-24 at 3 26 53 PM" src="https://github.com/user-attachments/assets/bc236cc7-3a82-46af-b218-d37e89c3653d" />
 
 12. Show job IDs with more than 3 employees.
 
-<img width="1167" height="342" alt="Screenshot 2025-08-14 at 7 08 56 PM" src="https://github.com/user-attachments/assets/ec1b7ac6-f4cd-4fc8-84e0-1f4536e1d937" />
+`select count(employee_id), job_id from employees group by job_id having count(employee_id) >3;`
+
+<img width="1440" height="329" alt="Screenshot 2025-08-24 at 3 31 32 PM" src="https://github.com/user-attachments/assets/a74fa421-fc88-4e4c-8a4d-a2466ee10d21" />
 
 13. Display department-wise minimum and maximum salaries.
 
-<img width="1316" height="489" alt="Screenshot 2025-08-14 at 7 17 05 PM" src="https://github.com/user-attachments/assets/b37c4150-ee64-4c84-a90d-7221d8140a28" />
+`select max(salary) "Max Salary", min(salary) "Min Salary", department_id from employees group by department_id order by department_id asc;`
+
+<img width="1440" height="468" alt="Screenshot 2025-08-24 at 4 33 56 PM" src="https://github.com/user-attachments/assets/43b88524-1e62-4be0-a29e-21fa26a3bc9e" />
 
 14. List the total number of departments.
 
-<img width="1316" height="206" alt="Screenshot 2025-08-14 at 7 29 45 PM" src="https://github.com/user-attachments/assets/96949059-fb04-4075-bdf5-3bee6ed7466b" />
+`select count(distinct(department_id)) from employees;`
+
+<img width="1440" height="161" alt="Screenshot 2025-08-24 at 4 36 34 PM" src="https://github.com/user-attachments/assets/c6a233d9-4c25-43a9-9521-138daa857d83" />
 
 15. Find department with highest total salary paid.
 
-<img width="1316" height="485" alt="Screenshot 2025-08-14 at 7 33 37 PM" src="https://github.com/user-attachments/assets/3ce10f64-3462-473d-9a8c-3d3f3bb21c0a" />
+`select sum(salary), department_id from employees group by department_id order by sum(salary) desc;`
+
+<img width="1440" height="462" alt="Screenshot 2025-08-24 at 4 38 38 PM" src="https://github.com/user-attachments/assets/de7442a0-fde1-4e36-b7f9-31b93339cbbc" />
 
 16. Get number of employees hired each year.
 
+
+
 17. List departments where average salary > 5000.
 
-<img width="1316" height="485" alt="Screenshot 2025-08-14 at 7 36 48 PM" src="https://github.com/user-attachments/assets/b9e6b65c-5a8f-4233-9b90-5e754ba30689" />
+`select avg(salary), department_id from employees group by department_id having avg(salary) >5000;`
+
+<img width="1440" height="331" alt="Screenshot 2025-08-24 at 4 45 13 PM" src="https://github.com/user-attachments/assets/ca23d4ec-743f-4ffc-b6c4-c1f0557d05b3" />
 
 18. Count employees with and without managers.
 
+
+
 19. Find number of employees hired in each month.
 
+
+
 20. Show employee count grouped by first letter of their last name.
+
+
 
 
 ***
@@ -346,7 +383,11 @@ Explaination:
 
 2. Display employees with their manager’s full name.
 
+`select e.employee_id, e.first_name || ' ' || e.last_name "Employee Full Name", m.first_name || ' ' || m.last_name "Manager Full Name" from employees e inner join employees m on e.manager_id = m.employee_id;`
 
+<img width="1440" height="874" alt="Screenshot 2025-08-24 at 5 49 15 PM" src="https://github.com/user-attachments/assets/61148458-ac73-46e9-a7cc-b30edaf26aaf" />
+
+<img width="1440" height="874" alt="Screenshot 2025-08-24 at 5 50 07 PM" src="https://github.com/user-attachments/assets/ac536b75-33de-459b-8e70-46f334dfbf1f" />
 
 3. Show employee names along with job titles from JOBS table.
 
