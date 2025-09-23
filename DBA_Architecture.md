@@ -63,8 +63,8 @@ Example 2: UPDATE emp SET ename = 'SMITH' WHERE empno = 500;
   * That block in memory is now called a Dirty Buffer (changed but not yet written to disk).
 
 6. If user issues:
-  * COMMIT → Changes are written from Redo Buffer → Redo Log File. The Dirty Buffer is eventually flushed to the Datafile.
-  * ROLLBACK → Changes are undone using Undo copy.
+  * COMMIT → Changes are written from Redo Buffer → Redo Log File and later the Dirty Buffer is eventually flushed to the Datafile.
+  * ROLLBACK → The Undo copy restores the old value.
 
 ### Important Memory Areas
 * PGA (Program Global Area) → Private memory for each server process.
