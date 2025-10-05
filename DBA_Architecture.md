@@ -183,3 +183,154 @@ When a DBA starts the database, it happens in **3 stages**:
     - Database becomes fully accessible to users
     - Command: `ALTER DATABASE OPEN;`
 > If the database was not closed properly earlier, a short recovery process runs automatically before opening.
+
+***
+
+## Day 04. Listener, PMON, ARCH, SPFILE, PFILE, Startup Process
+### 1. Listener Process
+
+The Listener establishes communication between the user process and the database instance.
+
+Flow: `USER → LISTENER → DATABASE (Instance)`
+
+Once the session is connected, if the Listener process fails, existing users continue to work.
+However, new connections cannot be established until the Listener restarts.
+
+> After the connection is made, PMON (Process Monitor) registers the instance with the listener, so even if the listener fails, current sessions are safe.
+
+### 2. PMON (Process Monitor)
+
+Responsibilities:
+
+* a. PMON monitors processes and handles cleanup.
+
+     It also helps the listener know which services (databases) are available.
+
+     If any user process fails or is idle, PMON releases that process’s memory 
+     (CPU, RAM usage) so system performance improves.
+* b. After the connection is made, PMON (Process Monitor) registers the instance with the listener, so even if the listener fails, current sessions are safe.
+
+### 3. ARCn (Archiver Process)
+
+> When a log switch occurs (e.g., from Redo Log Group 1 → Group 2), ARCH copies the contents of the filled redo log into an Archive Log File.
+
+> Purpose: Enables Media Recovery in case of system failure.
+
+> Command to check mode: `ARCHIVE LOG LIST;`
+If archive mode = enabled → old redo logs are saved safely.
+If disabled → redo logs are overwritten (no recovery possible).
+
+### 4. Database Startup Stages
+
+1. NOMOUNT -> reads SPFILE/PFILE -> Memory allocated (SGA + background processes start)
+
+2. MOUNT -> reads Control File -> Control file read; database structure known
+
+3. OPEN -> reads all the Datafiles -> Datafiles verified, consistency checked
+
+> Commands:
+`STARTUP NOMOUNT;
+ALTER DATABASE MOUNT;
+ALTER DATABASE OPEN;`
+
+### 5. Parameter Files
+
+1. SPFILE (Server Parameter File)
+
+Q1. When SPfile is created?
+
+- → when we did ( **./dbca** )
+- → it gets created when we created Database
+
+Q2. What’s the location of SPfile?
+
+- SQL> show parameter spfile;
+- the location is: **$ORACLE_HOME/dbs**
+- Example: /u01/app/oracle/product/19.0.0/dbhome_1/dbs/spfileprod.ora
+
+Q3. What information is stored in SPfile?
+
+- SPfile stores many parameters in it, here are few of them:
+    - size of sga
+    - size of pga
+    - controlfile location
+    - database_name = prod
+    - db_block_size = 8kb (by default)
+    - adumpfile location
+    - FRA location
+    - undo_tablespace = undotbs01
+        
+        and many more…
+        
+
+Q4. Whats the default name for spfile?
+
+- → spfilesid.ora   ,i.e,
+- **→ spfileprod.ora**
+- Example: /u01/app/oracle/product/19.0.0/dbhome_1/dbs/spfileprod.ora
+
+SPfile is a binary file (can’t be edited directly) and dynamic file.
+
+*Check if instance started with SPFILE:*
+
+```sql
+SHOW PARAMETER spfile;
+```
+> If path is shown → started with SPFILE.
+If blank → started with PFILE.
+
+*Modify SPFILE parameters using:*
+
+```sql
+ALTER SYSTEM SET parameter_name = value 
+SCOPE = SPFILE;
+```
+> scope could be = spfile or memory or both
+
+2. Pfile ( Parameter File )
+
+- We can create a Pfile from SPfile, we create it manually.
+- Pfile is a text file, editable manually.
+- the default name for Pfile:
+    - initsid.ora    i.e.,
+    - **initprod.ora**
+- Location is same as SPfile: **$ORACLE_HOME/dbs**
+- We can view or edit it:
+
+```sql
+cat initprod.ora
+vi initprod.ora
+```
+
+**SPfile and Pfile:**
+
+Convert between them:
+
+```sql
+CREATE PFILE FROM SPFILE;
+CREATE SPFILE FROM PFILE;
+```
+
+If both exist in $ORACLE_HOME/dbs, the instance starts with **SPFILE by default**.
+
+If SPFILE not found → starts with PFILE.
+
+If neither found → instance won’t start.
+
+### 6. Control File
+
+Contains:
+	•	Database name
+	•	Locations of datafiles & redo log files
+	•	Checkpoint info
+	•	Log switch numbers
+	•	Recovery details
+
+During Mount Stage: Control file is read to identify all physical datafile locations.
+
+### 7. Datafile and Checkpoint Relation (in OPEN stage)
+
+At open mode, Oracle verifies that checkpoint data (from control file and datafile header) match.
+If consistent → database opens successfully.
+
+
