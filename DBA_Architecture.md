@@ -1,10 +1,10 @@
-## Structure of Oracle Architecture
+## Day 01. Structure of Oracle Architecture
 
 ![structure of oracle architecture](https://github.com/user-attachments/assets/0fd7e36a-9a73-4315-bec2-636d7edfcfe2)
 
 
 ***
-## How a Query Works in Oracle Database
+## Day 02. How a Query Works in Oracle Database
 ### User Process and Server Process
 
 **User Process**: This is the program that sends your SQL query (e.g., SELECT * FROM emp WHERE empno = 100;) to the database. 
@@ -73,3 +73,113 @@ Example 2: UPDATE emp SET ename = 'SMITH' WHERE empno = 500;
   * Database Buffer Cache → Holds copies of data blocks.
   * Redo Buffer → Stores change records before writing to log files.
   
+***
+## Day 03. Understanding Connection, Logs, Buffer Cache & Startup
+### How connection is established
+
+When we connect to Oracle using a command like
+
+`sqlplus username/password@tns`
+
+the **User Process** starts first and sends this connection request to the **Listener**.
+
+The **Listener** checks:
+
+- Is the IP address correct?
+- Is the port number correct?
+- Is the database name valid?
+
+Then, the listener decides what type of **Server Process** to create:
+
+- **Dedicated Server** → one user = one server process (default)
+- **Shared Server** → many users share a single server process
+
+Once the connection is approved, the listener hands control to the **Server Process**, and we get the SQL prompt:
+
+`SQL>`
+
+### Redo buffer cache | LGWr | RedoLog file
+
+Redo logs record all database changes. 
+Store all committed transactions for recovery purposes.
+There are multiple groups:
+
+- Group 1 (G1)
+- Group 2 (G2)
+- Group 3 (G3)
+
+**When does LGWR write to redo log files?**
+
+- When user **commits**
+- When **1/3rd of redo buffer is full**
+- when **1mb is full**
+- **Every 3 seconds** automatically
+- Before **DBWn** writes data to disk
+
+> After Group 1 is full, writing shifts to Group 2 — this is called a Log Switch.
+> When one redo log file group becomes full, LGWR switches to the next group automatically.
+
+### Data Buffer Cache | DBWn | Datafile
+
+a. Data Block Read into Memory
+
+b. Old Value Copied to Undo Tablespace
+
+c. Modification Happens in Buffer Cache
+
+d. DBWR Writes to Disk (Later)
+
+> The Database Writer Process (DBWR) is responsible for writing these modified (dirty) blocks from Data Buffer Cache to the Data Files on disk. 
+It doesn’t do this immediately — only during certain events like:
+
+- A **Checkpoint** occurs
+- **Tablespace** goes offline or becomes read-only
+- **Database shutdown**
+- **DROP TABLE** or **TRUNCATE TABLE** commands
+
+So the actual disk gets updated *later*, not instantly.
+
+### Checkpoint Process (CKPT)
+
+CKPT’s responsibility:
+
+- Update **Control File** and **Datafile headers** with the latest checkpoint info.
+
+**Types of Checkpoints:**
+
+1. **Full Checkpoint** → happens during shutdown or manually using
+    
+    ALTER SYSTEM CHECKPOINT;
+    
+    (updates both Control File and Datafile headers)
+    
+2. **Incremental Checkpoint** → happens automatically every 3 seconds
+    
+    (updates only Control File)
+    
+
+Checkpoint info includes:
+
+- SCN (System Change Number)
+- Log Switch number
+- Checkpoint position
+- RBA (Redo Byte Address)
+
+### Database Startup Stages
+
+When a DBA starts the database, it happens in **3 stages**:
+
+1. **NOMOUNT** →
+    - Reads spfile
+    - Allocates SGA and starts background processes
+    - Command: `STARTUP NOMOUNT;`
+    - Check running processes using: `ps -ef | grep prod`
+2. **MOUNT** →
+    - Reads **Control File**
+    - Command: `ALTER DATABASE MOUNT;`
+    - Output: Database altered (means control file read successfully)
+3. **OPEN** →
+    - Reads **Datafiles** 
+    - Database becomes fully accessible to users
+    - Command: `ALTER DATABASE OPEN;`
+> If the database was not closed properly earlier, a short recovery process runs automatically before opening.
