@@ -333,4 +333,122 @@ During Mount Stage: Control file is read to identify all physical datafile locat
 At open mode, Oracle verifies that checkpoint data (from control file and datafile header) match.
 If consistent → database opens successfully.
 
+***
+## Day 05. Oracle Parameters, Scopes & Storage Structure
+### 1. ALTER SYSTEM and Parameter Scopes
+
+* Syntax:
+
+``` 
+ALTER SYSTEM SET parameter_name = new_value SCOPE = [SPFILE | MEMORY | BOTH]; 
+```
+Meaning of SCOPE:
+
+1. **SPFILE**
+
+_meaning_: Changes will be written only to the server parameter file (spfile).
+
+_effect_: The change takes effect after restarting the instance.
+
+_example_: scope = spfile
+
+```
+ALTER SYSTEM SET control_files = '/u01/app/oracle/oradata/PROD/control01.ctl' SCOPE = SPFILE;
+```
+> This change will take effect only after instance restart (a “bounce”).
+
+2. **MEMORY**
+
+_meaning_: Changes apply immediately to the running instance (in memory only).
+
+_effect_: The change is temporary, lost after restart.
+
+_example_: scope = memory
+
+```
+ALTER SYSTEM SET sql_trace = TRUE SCOPE = MEMORY;
+SHOW PARAMETER sql_trace;
+```
+> The parameter value changes immediately (from FALSE → TRUE),
+but after restarting the instance, it will revert — because it was not saved in the spfile.
+This means it was only a temporary change in memory.
+
+3. **BOTH**
+
+_meaning_: Changes are applied in memory and also saved in spfile.
+
+_effect_: The change takes effect immediately and remains permanent even after restart.
+
+_example_: scope = both
+
+```
+ALTER SYSTEM SET undo_tablespace = undo02 SCOPE = BOTH;
+```
+> The change happens now and also gets saved permanently in spfile.
+
+**SUMMARY:**
+
+* SPFILE or BOTH → Permanent changes
+* MEMORY → Temporary changes
+
+### 2. When SPFILE is not available
+
+If Oracle doesn’t find an spfile, it automatically looks for a PFILE (initprod.ora) to start the instance.
+
+* We can manually edit PFILE using:
+
+```vi initPROD.ora```
+
+* Example:
+
+```processes = 350```
+
+> After saving this change, we must restart the instance for the new value to take effect.
+
+### 3. Parameters and Instance Restart
+
+There are types of parameters based on how they take effect:
+
+a. **Immediate**
+
+_Description_: Take effect instantly
+
+_Restart Required_: No
+
+b. **Deferred**
+
+_Description_: Take effect only after restart
+
+_Restart Required_: Yes
+
+c. **False**
+
+_Description_: Not modifiable dynamically
+
+_Restart Required_: Yes
+
+### 4. Oracle Storage Architecture
+
+Oracle divides storage into two main parts:
+
+1. Logical Storage : Tablespaces — how data is logically organized
+
+2. Physical Storage : Datafiles — how data is physically stored on disk
+
+Example Structure:
+
+<img width="886" height="291" alt="Screenshot 2025-10-06 at 8 08 21 PM" src="https://github.com/user-attachments/assets/9d93de54-a545-4be0-8772-a1e5a931d148" />
+
+Visualization:
+
+<img width="1600" height="1210" alt="image" src="https://github.com/user-attachments/assets/1a3d71b8-c90a-4ab6-adc6-8f0753048d97" />
+
+```Database```
+ ```└── Tablespace```
+      ```└── Segment (e.g., a table)```
+           ```└── Extent (group of blocks)```
+                ```└── Block (smallest storage unit)```
+
+
+***
 
