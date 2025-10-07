@@ -452,3 +452,189 @@ Visualization:
 
 ***
 
+## Day 06. Tablespace and Datafile
+
+### 1. Logical and Physical Storage
+
+When data is stored in Oracle:
+* It’s logically stored inside tables (the user’s view).
+* It’s physically stored in datafiles on the disk.
+
+Each tablespace (logical storage) is connected to one or more datafiles (physical storage).
+
+Example:
+
+* SYSTEM(Tablespace) -> system01.dbf(Datafile)
+* SYSAUX(Tablespace) -> sysaux01.dbf(Datafile)
+* USERS(Tablespace) -> users01.dbf(Datafile)
+
+> The logical name (like SYSTEM) and its physical file (system01.dbf) are linked.
+
+### 2. Why do Datafiles end with 01, 02, 03…?
+
+> If the first datafile (e.g., users01.dbf) becomes full, Oracle allows us to add another datafile to the same tablespace (e.g., users02.dbf, users03.dbf, and so on).
+> That’s why the numbering helps track multiple files under the same tablespace.
+
+### 3. Number of Datafiles Allowed
+
+* By default, Oracle allows up to 200 datafiles per database.
+* However, depending on configuration (and Oracle edition), this can go up to 1022 datafiles.
+
+This limit is stored inside the control file, which keeps information about how many datafiles can exist and where they are located.
+
+### 4. Datafile Size Calculation
+
+**The maximum size of a datafile depends on the database block size (db_block_size).**
+
+If one block = 8KB (default), and there are approximately 4 million blocks,
+then:
+
+> Maximum datafile size = 8KB × 4 million = 32GB
+
+a. 2 KB = 2kb × 4 million = 8GB (Max Datafile Size)
+b. 4 KB = 4kb × 4 million = 16GB (Max Datafile Size)
+c. 8 KB = 8kb × 4 million = 32GB (Max Datafile Size)
+
+So, if you need more storage than that, you’ll either:
+* Add another datafile, or
+* Use a bigfile tablespace.
+
+### 5. Tablespace Types: Smallfile vs Bigfile
+
+1. Smallfile Tablespace = Default type. Can have up to 200 datafiles, each up to ~32GB (depending on block size. Example: users01.dbf, users02.dbf, users03.dbf.
+
+2. Bigfile Tablespace = Can have only one datafile, but that single file can be very large (up to TBs). Example: users01.dbf (only one file, huge size)
+
+> Example (8KB block size):
+> * Smallfile = upto 32GB 
+> * BigFile = upto 32TB 
+
+### 6. Can We Change the Default Block Size?
+
+> No.
+We cannot change the default block size of a database after creation.
+To change it, we must recreate the database with a different DB_BLOCK_SIZE value.
+
+### 7. Segments, Extents, and Blocks
+
+When we create a table, e.g.:
+
+```
+CREATE TABLE t1 (id NUMBER, name VARCHAR2(20));
+```
+
+That table (T1) is stored as a segment inside the tablespace.
+
+* Segment = The table’s data storage area.
+* Extent = A group of blocks inside that segment.
+* Block = The smallest unit of data (like 8KB).
+
+> When we insert data (e.g., INSERT INTO T1 VALUES (1, 'A');),
+Oracle fills one block after another. Once all 8 blocks in an extent are full, Oracle automatically allocates a new extent.
+This continues until the datafile becomes full — then we'll need to add a new datafile.
+
+### 8. Tablespace Operations
+
+We can do several actions on a tablespace:
+
+* Create a tablespace
+* Add or drop datafiles
+* Take tablespace offline/online
+* Make tablespace read-only
+* Resize datafiles
+* Backup or drop tablespace
+
+### 9. SQL Commands
+
+1. Create a Tablespace
+
+```
+CREATE TABLESPACE nikita
+DATAFILE '/u01/app/oracle/oradata/PROD/nikita01.dbf'
+SIZE 50M AUTOEXTEND ON;
+```
+
+2. View Tablespaces and Datafiles
+
+```
+SELECT file_id, tablespace_name, file_name
+FROM dba_data_files;
+```
+
+3. Add a New Datafile
+
+```
+ALTER TABLESPACE nikita
+ADD DATAFILE '/u01/app/oracle/oradata/PROD/nikita02.dbf'
+SIZE 50M AUTOEXTEND ON;
+```
+
+4. Create a Bigfile Tablespace
+
+```
+CREATE BIGFILE TABLESPACE abhishek
+DATAFILE '/u01/app/oracle/oradata/PROD/abhishek01.dbf'
+SIZE 100M AUTOEXTEND ON;
+```
+
+5. Check Tablespace Type
+
+```
+SELECT tablespace_name, status, bigfile
+FROM dba_tablespaces;
+```
+
+6. Resize a Datafile
+
+```
+ALTER DATABASE DATAFILE '/u01/app/oracle/oradata/PROD/nikita01.dbf'
+RESIZE 100M;
+```
+
+7. Offline a Tablespace
+
+```
+ALTER TABLESPACE nikita OFFLINE;
+```
+
+8. Bring Tablespace Online
+
+```
+ALTER TABLESPACE nikita ONLINE;
+```
+
+9. Offline a Datafile
+
+```
+ALTER DATABASE DATAFILE '/u01/app/oracle/oradata/PROD/nikita01.dbf' OFFLINE;
+```
+
+### Difference Between: Offline Tablespace vs Offline Datafile vs Read-Only Tablespace
+
+* Offline Tablespace = Makes the entire tablespace unavailable to users (all datafiles inside it).
+* Offline Datafile = Only one datafile becomes unavailable, while others in the tablespace stay active.
+* Read-Only Tablespace = Users can query data but cannot modify it. 
+
+### Useful DBA Views
+
+* to check all Datafiles = **DBA_DATA_FILES**    => _SELECT * FROM dba_data_files;_
+* to check temp files = **DBA_TEMP_FILES**    => _SELECT * FROM dba_temp_files;_
+* Tablespace details = **DBA_TABLESPACES**    => _DESC dba_tablespaces;_
+* Tablespace usage = **DBA_TABLESPACE_USAGE_METRICS**    => _SELECT * FROM dba_tablespace_usage_metrics;_
+* Threshold info = **DBA_TABLESPACE_THRESHOLDS**    => _SELECT * FROM dba_tablespace_thresholds;_
+
+### Check Block Size
+
+```
+SHOW PARAMETER db_block_size;
+```
+
+**Block usage example**
+
+Block = 8kb
+
+* 1KB for Information
+* 3KB for Updates
+* 4KB for Row Data
+
+***
