@@ -638,3 +638,237 @@ Block = 8kb
 * 4KB for Row Data
 
 ***
+
+## Day 07. Tablespace & Datafile (Part 2) | Undo, Temporary & Control Files
+
+### 1. Undo Tablespace
+
+What is Undo?
+
+The Undo tablespace is used to store old values of data before they are modified.
+It helps in two major operations:
+* Read Consistency
+* Rollback
+
+**📍a. Read Consistency**
+
+Imagine this:
+
+- **Nikita** runs an UPDATE query but hasn’t committed yet.
+- **Abhishek** runs a SELECT query on the same table at the same time.
+
+What value will Abhishek see?
+
+He’ll still see the **old (uncommitted)** value — the consistent state of the database before Nikita’s update.
+
+This is called **Read Consistency**, and it is provided by the **Undo Tablespace**.
+
+Even if Nikita opens a *new terminal session*, she will see the old value until her changes are committed.
+
+**📍b. Rollback**
+
+If Nikita realizes her change was wrong and runs:
+
+```
+ROLLBACK;
+```
+
+> Oracle uses the Undo tablespace to restore the previous value (the old image).
+
+**What if Undo Tablespace is Missing?**
+
+If someone accidentally deletes or loses the Undo tablespace file, Oracle will try to manage read consistency internally, but it won’t be able to maintain it for long.
+
+Metadata can still be handled, but Undo-related operations will suffer.
+
+**📍c. Creating and Managing Undo Tablespace**
+
+* To check Undo settings:
+```
+SHOW PARAMETER undo;
+```
+
+* Example output:
+```
+undo_tablespace = UNDOTBS01
+undo_retention  = 900
+```
+
+* To check existing datafiles:
+```
+SELECT file_id, tablespace_name, file_name FROM dba_data_files;
+```
+
+* Example output shows files like:
+```
+SYSTEM, SYSAUX, USERS, UNDOTBS01
+```
+
+1. Create a New Undo Tablespace
+
+```
+CREATE UNDO TABLESPACE undotbs02 
+DATAFILE '/u01/app/oracle/oradata/PROD/undotbs02.dbf' 
+SIZE 50M AUTOEXTEND ON;
+```
+
+2. Check again:
+
+```
+SELECT file_id, tablespace_name, file_name FROM dba_data_files;
+```
+
+> If the previous undo file was deleted, Oracle will still show its logical entry even if the physical file is missing.
+
+3. Set New Undo Tablespace as Default
+
+```
+ALTER SYSTEM SET undo_tablespace = undotbs02 SCOPE = BOTH;
+```
+
+If this throws:
+
+> ORA-32001: write to SPFILE requested but no SPFILE specified
+
+That means our database is running from a PFILE (not SPFILE).
+To fix:
+
+```
+CREATE SPFILE FROM PFILE;
+SHUTDOWN IMMEDIATE;
+STARTUP;
+```
+
+> **Now re-run the alter statement.**
+
+**Undo Retention**
+
+> The undo retention period determines how long old data is kept in Undo before being overwritten.
+
+```
+ALTER SYSTEM SET undo_retention = 1800;
+SHOW PARAMETER undo;
+```
+_If not specified, it defaults to both memory and spfile._
+
+**d. ❗ ORA-01555: Snapshot Too Old Error**
+
+> Occurs when a long-running query tries to access Undo data that has already expired.
+
+Example:
+* User A runs:
+
+```
+SELECT * FROM employees ORDER BY emp_id;
+```
+_(takes ~1 hour)_
+
+* User B runs:
+
+```
+DELETE FROM employees WHERE salary > 20000;
+COMMIT;
+```
+
+> Undo keeps the old data for a limited time (say 15 minutes).
+If User A’s query runs longer than that, Oracle can’t fetch the old version →
+ORA-01555 (Snapshot too old) error.
+
+**Solution:
+Increase Undo retention or size of Undo tablespace.**
+
+```
+ALTER SYSTEM SET undo_retention = 3600;
+```
+
+_Once expired, those records are gone permanently; they can’t be fetched again._
+
+### 2. Temporary Tablespace
+
+What is Temporary Tablespace?
+
+When you connect to the database, Oracle assigns PGA (Program Global Area).
+Inside PGA, there’s a sorting area used for operations like:
+* GROUP BY
+* ORDER BY
+
+If sorting data exceeds the available PGA memory, Oracle temporarily uses the Temporary Tablespace.
+
+So Temporary Tablespace = Overflow area for sorting and grouping.
+
+**a. Create a New Temporary Tablespace**
+
+```
+CREATE TEMPORARY TABLESPACE temp2 
+TEMPFILE '/u01/app/oracle/oradata/PROD/temp02.dbf'
+SIZE 100M AUTOEXTEND ON;
+```
+
+**b. To view properties:**
+
+```
+SELECT * FROM database_properties;
+```
+
+**c. Make it Default**
+
+```
+ALTER DATABASE DEFAULT TEMPORARY TABLESPACE temp2;
+```
+
+**d. Check:**
+
+```
+SELECT property_name, property_value FROM database_properties;
+```
+
+**e. View Temporary Files**
+
+```
+SELECT file_id, tablespace_name, file_name FROM dba_temp_files;
+```
+
+### 3. Control Files
+
+What are Control Files?
+
+Control files record the structure and status of the entire database.
+
+Usually, Oracle maintains two control files in different locations for redundancy.
+
+**a. To check control file locations: In Nomount mode**
+
+```
+SHOW PARAMETER control_files;
+```
+
+or, **b. To check control file locations: In Mount mode**
+
+```
+SELECT name FROM v$controlfile;
+```
+
+**Typical Locations**
+
+```
+*  /u01/app/oracle/oradata/PROD/control01.ctl
+*  /u01/app/oracle/fast_recovery_area/PROD/control02.ctl
+```
+
+What Control Files Contain
+
+All control files have identical information:
+1. Datafile information and locations
+2. Redo log file info
+3. Archive log details
+4. Backup info
+5. Checkpoint information:
+	•	SCN number (System Change Number)
+	•	RBA (Redo Byte Address)
+	•	Checkpoint position
+	•	Log switch number
+
+Database Stages & Control Files
+	•	Nomount: Oracle reads control file locations.
+	•	Mount: Oracle opens and reads control files.
+	•	If any control file is missing, DB won’t open.
