@@ -872,3 +872,191 @@ Database Stages & Control Files
 	•	Nomount: Oracle reads control file locations.
 	•	Mount: Oracle opens and reads control files.
 	•	If any control file is missing, DB won’t open.
+
+***
+## Day 08. Control File, Multiplexing & Intro to Alert Log Files
+
+### Database Architecture Overview
+
+* Instance = SGA (Memory Structure) + Background Processes (Process Structure)
+* Database = Datafiles on Hard Disk (Storage Structure)
+
+When a database is created, **five datafiles** are automatically created 
+* SYSTEM
+* SYSAUX
+* UNDO
+* USERS
+* TEMP
+
+Along with two control files — both created in different locations.
+
+* To check their locations:
+```
+SQL> show parameter control_files;
+```
+
+* Example output:
+```
+control01.ctl
+control02.ctl
+```
+
+### Control File
+
+What It Contains: A control file stores crucial information about the database, such as:
+* Datafile information
+* Redo log file information
+* Checkpoint information
+* Archive log info
+* Backup and recovery information
+
+> If a control file is missing, the mount phase of database startup fails because Oracle can’t locate or read the datafile details.
+
+### Control File Multiplexing
+
+**Why do we multiplex control files?**
+
+> To protect against corruption or accidental deletion of a single control file.
+All control files contain identical information, but they’re placed in different locations for redundancy.
+
+* Check existing control files:
+```
+SQL> SELECT name FROM v$controlfile;
+```
+
+* Example output:
+```
+/u01/app/oracle/oradata/PROD/control01.ctl
+/u01/app/oracle/fast_recovery_area/PROD/control02.ctl
+```
+
+### Steps to Create a Third Control File
+
+1. Check current control files
+```
+SQL> SELECT name FROM v$controlfile;
+```
+
+2. Shutdown the database
+```
+SQL> SHUTDOWN IMMEDIATE;
+```
+
+3. Create a new directory (as root user)
+```
+# mkdir /u02
+# chown -R oracle:oinstall /u02
+# chmod -R 775 /u02
+```
+
+4. Copy one of the existing control files to the new location
+```
+$ cd /u01/app/oracle/oradata/PROD
+$ cp control01.ctl /u02/control03.ctl
+```
+
+5. Start database in NOMOUNT mode
+```
+SQL> STARTUP NOMOUNT;
+```
+
+6. Add the new control file location to SPFILE
+```
+SQL> ALTER SYSTEM SET control_files =
+  '/u01/app/oracle/oradata/PROD/control01.ctl',
+  '/u01/app/oracle/fast_recovery_area/PROD/control02.ctl',
+  '/u02/control03.ctl'
+  SCOPE=SPFILE;
+```
+
+7. Restart the database
+```
+SQL> SHUTDOWN IMMEDIATE;
+SQL> STARTUP;
+```
+
+8. Verify
+```
+SQL> SELECT name FROM v$controlfile;
+```
+
+> **Now all three control files contain identical data.**
+
+**Scenario 1 — Control File Deleted, Recreate It by Copying**
+
+* Steps:
+```
+$ cd /u01/app/oracle/oradata/ORCL
+$ cp control01.ctl control03.ctl
+$ mv control03.ctl /u02/
+```
+* Then start SQL*Plus and verify:
+```
+SQL> STARTUP;
+SQL> SELECT name FROM v$controlfile;
+```
+> The database mounts and opens successfully, and all three control files are again synchronized.
+
+**Scenario 2 - Control File Deleted, Use Only Remaining Two**
+
+> If you don’t want to recreate the deleted one,
+you can update the SPFILE to tell Oracle to use only the two available control files.
+
+```
+SQL> STARTUP NOMOUNT;
+
+SQL> ALTER SYSTEM SET control_files =
+'/u01/app/oracle/oradata/ORCL/control01.ctl',
+'/u01/app/oracle/fast_recovery_area/ORCL/control02.ctl'
+SCOPE=SPFILE;
+
+SQL> SHUTDOWN IMMEDIATE;
+SQL> STARTUP;
+```
+
+> Database will open normally using the remaining two control files.
+
+### Alert Log & Trace Files
+
+> Alert log records every major event, such as:
+* Database startup / shutdown
+* Tablespace creation
+* Tablespace offline/online/read-only
+* Add/drop datafiles
+* Drop tablespace
+* Alter datafile or redo log
+* Backup, restore, recover
+* Errors (ORA-XXXX)
+
+* To Check Alert Log Path:
+```
+SQL> SHOW PARAMETER dump;
+```
+
+* Example path:
+```
+/u01/app/oracle/diag/rdbms/orcl/orcl/trace
+```
+
+* To View the Alert Log File:
+```
+$ cd /u01/app/oracle/diag/rdbms/orcl/orcl/trace
+$ ls -ltr alert_orcl.log
+$ tail -100 alert_orcl.log       # last 100 lines
+$ tail -f alert_orcl.log         # live updates
+```
+
+* Example: Creating a Tablespace & Checking Alert Log
+```
+SQL> CREATE TABLESPACE sha_sha 
+     DATAFILE '/u01/app/oracle/oradata/ORCL/sha_sha01.dbf' 
+     SIZE 50M AUTOEXTEND ON;
+```
+
+* Now watch the alert log:
+```
+$ tail -f alert_orcl.log
+```
+> We'll see an entry confirming the creation of sha_sha tablespace.
+
+***
