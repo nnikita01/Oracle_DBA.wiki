@@ -1060,3 +1060,130 @@ $ tail -f alert_orcl.log
 > We'll see an entry confirming the creation of sha_sha tablespace.
 
 ***
+## Day 09. Redo Log Files & Archive Log
+
+### Purpose of Redo Log Files
+
+> Redo Log Files record all changes made to the database.
+They are crucial for instance recovery — if the database crashes, Oracle can replay these logs to restore committed transactions.
+* LGWR (Log Writer) process writes data from Redo Buffer Cache (in SGA) → to Redo Log Files.
+* These files ensure no committed transaction is lost during failure.
+
+### Viewing Redo Log Information
+
+* See Redo Log Files and their locations:
+```
+SELECT * FROM v$logfile;
+```
+* Check Redo Log Groups and their status:
+```
+SELECT * FROM v$log;
+```
+> Each group can have multiple members, and each member is typically around 200 MB in size.
+
+**Common Statuses:**
+1. CURRENT → currently being written by LGWR
+2. ACTIVE → required for instance recovery
+3. INACTIVE → not needed for recovery, safe to drop
+
+### Redo Log Structure
+
+By default, Oracle provides 3 groups, each with one or more members:
+```
+redo01.log
+redo02.log
+redo03.log
+```
+> We can add new groups or members if needed.
+
+### Queries for Redo Log Details
+
+* See current database log mode:
+```
+SELECT name FROM v$database;
+```
+* Check Redo Log size and members:
+```
+SELECT group#, members, status,
+       SUM(bytes/1024/1024) AS size_MB
+FROM v$log
+GROUP BY group#, members, status;
+```
+
+### Adding & Dropping Redo Log Files
+
+* Add a new Redo Log Group:
+```
+ALTER DATABASE ADD LOGFILE GROUP 4
+('/u01/app/oracle/oradata/ORCL/redo04.log') SIZE 400M;
+```
+* Drop a Redo Log Group:
+```
+ALTER DATABASE DROP LOGFILE GROUP 1;
+```
+> Only drop a group if its status is INACTIVE and not CURRENT or ACTIVE.
+
+### Adding & Dropping Redo Log Members
+
+* Add a member to a group:
+```
+ALTER DATABASE ADD LOGFILE MEMBER
+'/u01/app/oracle/oradata/ORCL/redo07.log' TO GROUP 3;
+```
+* Drop a member from a group:
+```
+ALTER DATABASE DROP LOGFILE MEMBER
+'/u01/app/oracle/oradata/ORCL/redo07.log';
+```
+## Archive Log 
+
+> Archive Log mode means Oracle keeps a copy of filled Redo Log Files before reusing them.
+It allows point-in-time recovery and is essential for backup strategies.
+
+* Check Archive Log Mode:
+```
+ARCHIVE LOG LIST;
+SELECT log_mode FROM v$database;
+```
+* Switch to Archive Log Mode:
+```
+SHUTDOWN IMMEDIATE;
+STARTUP MOUNT;
+ALTER DATABASE ARCHIVELOG;
+ALTER DATABASE OPEN;
+```
+* Switch back to NoArchive Mode:
+```
+SHUTDOWN IMMEDIATE;
+STARTUP MOUNT;
+ALTER DATABASE NOARCHIVELOG;
+ALTER DATABASE OPEN;
+```
+### View Archive Log Destinations
+
+```
+DESC v$archive_dest;
+SELECT dest_id, destination, status FROM v$archive_dest;
+```
+> * There can be up to 31 archive destinations,
+but by default, Oracle uses destination 1 (FRA — Fast Recovery Area).
+
+* To check where the archives are stored:
+```
+SHOW PARAMETER recovery;
+```
+* Default path:
+` /u01/app/oracle/fast-recovery-area/ORCL/ARCHIVELOG `
+
+* we can check files using:
+```
+$ cd /u01/app/oracle/fast-recovery-area/ORCL/ARCHIVELOG
+$ ls -ltr
+```
+
+## Password File
+
+* Used for remote login of SYS or privileged users.
+* Only DBAs or higher-authority users can access via password authentication.
+
+***
