@@ -1187,3 +1187,164 @@ $ ls -ltr
 * Only DBAs or higher-authority users can access via password authentication.
 
 ***
+
+## Day 10. Password File, Alert Log & Trace File
+### Password File
+
+**Location**
+
+* Password file is stored outside the database storage structure (unlike datafiles, redo logs, or control files).
+* It’s located under:
+```
+$ORACLE_HOME/dbs
+```
+
+* Example Path
+```
+/u01/app/oracle/product/19.0.0/dbhome_1/dbs/orapworcl
+```
+
+**Why not under /oradata?**
+
+> Because it behaves like SPFILE or PFILE, not like data storage files.
+It’s part of the instance configuration, not the database itself.
+
+**Purpose**
+
+* The password file is used for remote login authentication (for privileged users like SYSDBA, SYSOPER).
+* Only higher-authority DBAs can use this file to log in remotely.
+* It stores usernames and encrypted passwords for administrative users.
+
+### Creating a Password File
+
+**Method 1: Copy an Existing Password File**
+
+```
+$ cd $ORACLE_HOME/dbs
+$ ls -ltr
+# shows existing password file (e.g., orapwprod)
+$ cp orapwprod orapworcl
+```
+> This duplicates the existing password file for another database.
+
+**Method 2: Create a New Password File Manually**
+
+```
+$ orapwd file=orapwsha entries=5
+Password: ORAsha$123
+```
+
+* orapwd file → defines the name of the new password file
+* entries=5 → allows up to 5 users to connect remotely using this password file
+* The system will prompt you to enter a password
+
+* Example:
+```
+$ orapwd file=orapwaishi entries=5
+Password: ORAsha$123
+```
+### ALERT LOG & TRACE FILES
+
+**Location**
+
+* Alert log and trace files are stored under:
+```
+/u01/app/oracle/diag/rdbms/<DB_NAME>/<INSTANCE_NAME>/trace
+```
+* Example:
+```
+/u01/app/oracle/diag/rdbms/orcl/orcl/trace
+```
+
+* Default alert log name:
+```
+alert_<SID>.log
+# e.g. alert_orcl.log or alert_prod.log
+```
+
+**What They Contain**
+
+**Alert Log**
+
+* Database activity (startup, shutdown)
+* Tablespace creation
+* Datafile operations (add/drop/alter)
+* Archive log switches
+* Backup/recovery actions
+* ORA- errors (summary)
+
+**Trace Files**
+
+* Detailed technical explanation of ORA errors
+(why it occurred, where, and what process was involved)
+
+**Viewing Alert Log Manually**
+
+* To check last 100 lines:
+```
+$ tail -100 alert_orcl.log
+```
+* To monitor in real-time:
+```
+$ tail -f alert_orcl.log
+```
+* To find its location via SQL:
+```
+SHOW PARAMETER dump;
+```
+
+**Viewing via Tool (ADRCI)**
+
+* Step 1: Set environment
+
+```
+$ . oraenv
+ORACLE_SID = orcl
+```
+* Step 2: Start ADRCI
+```
+$ adrci
+adrci>
+```
+* Step 3: Commands inside ADRCI
+```
+adrci> show alert
+adrci> show home
+adrci> set home diag/rdbms/orcl/orcl/trace
+adrci> show alert
+```
+
+**Shortcuts inside ADRCI:**
+* :1 → jump to top
+* :$ → jump to last line
+* ?ORA → find all ORA-related errors
+
+**Managing Alert Logs**
+
+* To Backup Alert Log File:
+```
+$ cd /u01/app/oracle/diag/rdbms/orcl/orcl/trace
+$ cp alert_orcl.log alert_orcl_bkp_07Oct25.log
+```
+
+* To Delete Alert Log File:
+```
+$ cd /u01/app/oracle/diag/rdbms/orcl/orcl/trace
+$ rm alert_orcl.log
+```
+
+> **If deleted, Oracle automatically creates a new alert log when the database starts again.
+Only previous entries (history) are lost.**
+
+* **Purging Trace Files (Using ADRCI)**
+
+```
+$ adrci
+adrci> show home
+adrci> set home diag/rdbms/orcl/orcl
+adrci> purge -age 60
+```
+> This removes trace and log files older than 60 days.
+
+***
+***
