@@ -1347,4 +1347,43 @@ adrci> purge -age 60
 > This removes trace and log files older than 60 days.
 
 ***
-***
+## Day 11. Dynamic Performance Views (V$ Views)
+
+> These views provide real-time information about the database, instance, control files, redo logs, and datafiles.
+
+* To See Database Status
+
+```
+SELECT name, open_mode, log_mode FROM v$database;
+```
+* To See Instance Information
+```
+DESC v$instance;
+
+SELECT instance_number, instance_name, host_name,
+       TO_CHAR(startup_time, 'DD-MON-YYYY HH24:MI:SS') AS startup_time,
+       status
+FROM v$instance;
+```
+* To See Control File Information
+```
+DESC v$controlfile;
+SELECT * FROM v$controlfile;
+```
+* To See Redo Log Information
+```
+DESC v$log;
+SELECT * FROM v$log;
+```
+* To See Log File Information
+```
+DESC v$logfile;
+SELECT * FROM v$logfile;
+```
+* To See Datafile Information
+```
+DESC v$datafile;
+SELECT * FROM v$datafile;
+```
+`All these are called “Dynamic Performance Views”
+They provide live performance and configuration info about the database at runtime.`
