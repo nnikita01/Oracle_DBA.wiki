@@ -152,7 +152,115 @@ GRANT SELECT ON sha3.t1 TO nikita WITH GRANT OPTION;
 > **If Nikita’s object privilege is revoked,**
 **→ the privileges she gave to others will also be revoked (object privileges are auto-revoked).**
 
+## Roles and Profiles
+### 1. Role
 
+> A **role** is a group of privileges (both **system** and **object** privileges).
+Instead of granting multiple privileges individually to each user, we can bundle them into a role and then grant that role to users.
 
+* Creating a User
+```
+CREATE USER sha IDENTIFIED BY sha;
+```
 
+* **Creating Roles**
 
+**Syntax:**
+```
+CREATE ROLE <role_name>;
+```
+
+**Examples:**
+```
+SQL> CREATE ROLE role1;
+SQL> CREATE ROLE role_select;
+```
+
+* **Granting Privileges to Roles**
+
+**System Privilege Example:**
+```
+GRANT CREATE SESSION TO role1;
+```
+
+**Object Privilege Example:**
+```
+GRANT SELECT, UPDATE ON scott.emp TO role_select;
+```
+
+* **Assigning Roles to Users**
+```
+GRANT role1 TO sha;
+```
+> Now the user sha will have all the privileges included in role1.
+
+### Important Views
+* DBA_ROLES = Shows all roles created in the database
+* ROLE_TAB_PRIVS = Displays object privileges granted to a role
+* ROLE_SYS_PRIVS = Displays system privileges granted to a role
+* DBA_ROLE_PRIVS = Shows which users have which roles
+
+* **Nested Roles**
+
+> A role can be granted to another role:
+```
+GRANT role1 TO role2;
+```
+
+* **Revoking a Role**
+```
+REVOKE role1 FROM user1, user2;
+```
+
+### Creating Roles With and Without Passwords
+
+* **Without Password:**
+```
+CREATE ROLE role10;
+GRANT SELECT ON scott.emp TO role10;
+GRANT role10 TO nikita;
+```
+
+* **With Password:**
+```
+CREATE ROLE role11 IDENTIFIED BY role11;
+GRANT SELECT ON scott.emp TO role11;
+GRANT role11 TO nikita;
+```
+**To use the password-protected role:**
+```
+SET ROLE role11 IDENTIFIED BY role11;
+SELECT * FROM scott.emp;
+```
+
+### Role Behavior
+* A role can contain both system and object privileges.
+* When you modify (add/remove) privileges in an existing role, the changes automatically apply to all users who have that role.
+* If a role is password-protected, users need to enable it using the correct password in each new session.
+
+**Example Question:**
+
+> If we add new privileges (e.g., INSERT, DELETE) to an existing role that’s already granted to a user, will the user automatically get those new privileges?
+> **Yes, the privileges are updated automatically for all users having that role.**
+
+### 2. Profile
+
+> A **profile** is used to manage and restrict **resource usage** and **password policies** for users. Each user is assigned a profile (by default it’s called **DEFAULT**).
+
+**Types of Resources**
+
+1. Kernel Resources: CPU time, session limits, etc.
+
+2. Password Resources: Password life, complexity, lock time, etc.
+
+**Default Profile**
+
+> When a new user is created and no profile is mentioned, the **DEFAULT profile** is assigned automatically. By default, it allows **unlimited** resource usage. To prevent misuse (like unlimited CPU or memory use), DBAs create custom profiles with specific limits.
+
+* **View to See Profile Details**
+
+```
+SELECT PROFILE, RESOURCE_NAME, LIMIT
+FROM DBA_PROFILES
+WHERE PROFILE = 'DEFAULT';
+```
