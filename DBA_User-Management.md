@@ -245,22 +245,110 @@ SELECT * FROM scott.emp;
 
 ### 2. Profile
 
-> A **profile** is used to manage and restrict **resource usage** and **password policies** for users. Each user is assigned a profile (by default it’s called **DEFAULT**).
+A **Profile** in Oracle is a set of **restrictions and limits** assigned to a user so they **don’t misuse resources** (CPU, sessions, RAM, password policies, etc.).
 
-**Types of Resources**
+When a user is created → Oracle automatically assigns the **DEFAULT** profile.
 
-1. Kernel Resources: CPU time, session limits, etc.
+And the DEFAULT profile has **UNLIMITED** resources unless we change it.
 
-2. Password Resources: Password life, complexity, lock time, etc.
+### 1. Types of Profile Resources
 
-**Default Profile**
+A. **Kernel Resources (Resource Limits)**
 
-> When a new user is created and no profile is mentioned, the **DEFAULT profile** is assigned automatically. By default, it allows **unlimited** resource usage. To prevent misuse (like unlimited CPU or memory use), DBAs create custom profiles with specific limits.
+These control usage of CPU, sessions, and memory.
 
-* **View to See Profile Details**
+_Resource Name:_
+- SESSIONS_PER_USER
+- CPU_PER_SESSION
+- CPU_PER_CALL
+- IDLE_TIME
+- CONNECT_TIME
+- LOGICAL_READS_PER_SESSION
+- LOGICAL_READS_PER_CALL
+
+B. **Password Resources (Security Rules)**
+
+Controls password strength and security rules.
+
+_Resource Name:_
+- FAILED_LOGIN_ATTEMPTS
+- PASSWORD_LIFE_TIME
+- PASSWORD_LOCK_TIME
+- PASSWORD_GRACE_TIME
+- PASSWORD_VERIFY_FUNCTION
+
+### 2. Viewing All Profiles
 
 ```
-SELECT PROFILE, RESOURCE_NAME, LIMIT
-FROM DBA_PROFILES
+SELECT PROFILE, RESOURCE_NAME, LIMIT 
+FROM DBA_PROFILES 
+ORDER BY PROFILE, RESOURCE_NAME;
+```
+
+**To check DEFAULT profile only:**
+```
+SELECT PROFILE, RESOURCE_NAME, LIMIT 
+FROM DBA_PROFILES 
 WHERE PROFILE = 'DEFAULT';
+```
+
+### 3. Default Profile
+
+> Every newly created user gets profile = DEFAULT unless specified.
+
+```
+create user abhi identified by abhi;
+
+DESC DBA_USERS;
+
+SELECT USERNAME, PROFILE, CREATED 
+FROM DBA_USERS 
+WHERE USERNAME = 'ABHI';
+```
+
+### 4. Creating a Custom Profile
+
+```
+CREATE PROFILE abhi_p LIMIT
+  SESSIONS_PER_USER     3
+  IDLE_TIME             4
+  FAILED_LOGIN_ATTEMPTS 3;
+```
+
+### 5. Assigning Profile to User
+
+```
+ALTER USER abhi PROFILE abhi_p;
+```
+**Verify:**
+
+```
+SELECT USERNAME, PROFILE , CREATED
+FROM DBA_USERS 
+WHERE USERNAME = 'ABHI';
+```
+
+### 6. Enabling Password Verify Function
+
+> **This enforces strong passwords (special characters, numbers, uppercase etc.)**
+
+```
+@?/rdbms/admin/utlpwdmg.sql
+```
+
+> Creates password verification functions like:
+> 	•	ORA12C_VERIFY_FUNCTION
+> 	•	PASSWORD_VERIFY_FUNCTION
+
+### 7. Removing Password Verify Function
+```
+ALTER PROFILE DEFAULT LIMIT 
+  PASSWORD_VERIFY_FUNCTION NULL;
+```
+
+### 8. Checking All Profiles Assigned to Users
+```
+SELECT USERNAME, PROFILE 
+FROM DBA_USERS
+ORDER BY PROFILE;
 ```
