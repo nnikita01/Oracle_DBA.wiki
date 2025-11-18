@@ -256,4 +256,135 @@ alter user shausr profile sha_pr;
 
 <img width="1440" height="898" alt="Screenshot 2025-11-18 at 6 53 56 AM" src="https://github.com/user-attachments/assets/71d82a25-6ef8-4c49-a487-44f769a2a344" />
 
-3. 
+3. Perform DB connectivity using service name:
+
+* ➝ when Listener is down.
+
+```
+lsnrctl stop listener_sha;
+
+tnsping prod_sha;
+
+sqlplus scott/tiger@prod_sha;
+```
+<img width="1440" height="606" alt="Screenshot 2025-11-18 at 7 36 56 PM" src="https://github.com/user-attachments/assets/26870f21-8629-401d-a935-2d710657388c" />
+
+* ➝ when Listener is up. 
+
+```
+lsnrctl start listener_sha;
+
+tnsping prod_sha;
+
+sqlplus scott/tiger@prod_sha;
+```
+<img width="1440" height="775" alt="Screenshot 2025-11-18 at 7 44 48 PM" src="https://github.com/user-attachments/assets/029ec26c-6932-4cec-b149-502c39f464c3" />
+
+<img width="1440" height="260" alt="Screenshot 2025-11-18 at 7 45 07 PM" src="https://github.com/user-attachments/assets/a316befc-4874-43bb-89f2-d1b344f220f7" />
+
+4. List out some ORA error if user is not able to do connectivity using service name due to listener issues?
+
+<img width="1440" height="385" alt="Screenshot 2025-11-18 at 7 53 39 PM" src="https://github.com/user-attachments/assets/da06e2a4-025b-4842-9fae-e90fa46d10d5" />
+
+
+> 1. TNS-12541: TNS:no listener 
+* It means Listener is down or not running.
+
+> 2. ORA-12541: TNS:no listener
+* It also means Listener is down or not running but shown by Sqlplus. 
+
+5. How to stop, start the listener process?
+
+* to stop the listener process:
+```
+lsnrctl stop listener_sha;
+```
+
+* to start listener process:
+```
+lsnrctl start listener_sha;
+```
+
+6. How to check status of listener?
+```
+lsnrctl status listener_sha;
+```
+
+7. What command you will use to reload listener?
+```
+lsnrctl reload listener_sha;
+```
+
+8. How to check listener status from OS prompt?
+```
+lsnrctl status <listenername>
+```
+
+9. How to kill listener process (PID) from OS prompt?
+
+* step1: we need to verify the listener process ID using:
+```
+ps -ef | grep tns
+
+or, 
+
+ps -ef | grep inherit
+```
+* step 2 — kill the listener process:
+```
+kill -9 <PID>
+```
+<img width="1440" height="153" alt="Screenshot 2025-11-18 at 8 08 39 PM" src="https://github.com/user-attachments/assets/0000dac4-29c0-4026-9495-234e98cf344f" />
+
+10. How to check listener logs?
+
+
+***
+## Assignment 05. Lock
+### Locking & Latching
+
+1. Perform a Deadlock scenario. 
+
+<img width="1440" height="900" alt="Screenshot 2025-11-18 at 8 38 47 PM" src="https://github.com/user-attachments/assets/79c50876-aa26-4562-8b99-60290d3cb151" />
+
+```
+To perform a deadlock scenario, I created two users (sha1 and sha2) and granted them SELECT, INSERT, and UPDATE privileges on scott.emp. Then I logged into two separate SQL*Plus sessions.
+
+In Session 1, user sha1 updated row empno = 7369 without committing, creating an exclusive lock. 
+
+In Session 2, user sha2 updated row empno = 7900 without committing, creating another exclusive lock.
+
+Then each user attempted to update the row locked by the other session, creating a circular wait condition. Oracle automatically detected the deadlock and returned the error ORA-00060.
+```
+
+2. Try to perform Shared lock.
+
+```
+
+```
+
+3. Commands to check Deadlock.
+```
+SELECT s.sid,
+       s.serial#,
+       s.username,
+       s.osuser,
+       s.machine,
+       s.program,
+       l.type,
+       l.lmode,
+       l.request,
+       l.id1,
+       l.id2
+FROM   v$session s
+JOIN   v$lock    l ON s.sid = l.sid
+ORDER BY s.sid;
+```
+<img width="1440" height="900" alt="Screenshot 2025-11-18 at 8 54 12 PM" src="https://github.com/user-attachments/assets/f99f3b48-feab-41b5-880a-aa030f8e661a" />
+
+```
+tail -f alert_prod.log
+```
+<img width="1440" height="241" alt="Screenshot 2025-11-18 at 9 04 59 PM" src="https://github.com/user-attachments/assets/202b4c54-1901-418f-963f-29405640d22b" />
+
+***
