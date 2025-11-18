@@ -247,3 +247,13 @@ alter user shausr profile sha_pr;
 ```
 
 ***
+## Assignment 04. Listener & Tnsnames
+1. Create listener with port 1721 via netmgr.
+
+<img width="1364" height="815" alt="Screenshot 2025-11-18 at 6 48 20 AM" src="https://github.com/user-attachments/assets/a55c0b44-844f-4ac0-b122-0e31f24b56ef" />
+
+2. Create Tnsnames file with manual method
+
+<img width="1440" height="898" alt="Screenshot 2025-11-18 at 6 53 56 AM" src="https://github.com/user-attachments/assets/71d82a25-6ef8-4c49-a487-44f769a2a344" />
+
+3. 
