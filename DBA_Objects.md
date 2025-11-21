@@ -130,3 +130,69 @@ _View status becomes INVALID._
 ```
 _Check again → status becomes VALID._
 
+## Indexes
+
+Indexes make searching faster.
+
+Just like an index page in a book.
+
+_Without index_ → full table scan
+
+_With index_ → fast lookup
+
+**Why Index Needed?**
+
+* Speed up SELECT queries
+* Reduce disk I/O
+* Avoid scanning the whole table
+* Improve performance of WHERE, JOIN, ORDER BY queries
+
+**When Does Index Get Created Automatically?**
+
+When we create:
+```
+PRIMARY KEY  
+UNIQUE KEY  
+```
+* Oracle automatically creates a UNIQUE index.
+* Otherwise, we must create it manually.
+
+**Types of Indexes**
+
+**1. B-Tree Index (Balanced Tree Index)**
+
+Best for:
+
+* Highly unique columns
+* Low repetition
+* Examples:
+  * Emp ID
+  * Aadhaar number
+  * Roll numbers
+  * Phone numbers
+
+Properties:
+* Fast for equality searches
+* Fast for range searches
+
+**2. Bitmap Index**
+
+Best for:
+
+* Low cardinality (high repetition)
+* Examples:
+  * Gender (M/F)
+  * Age groups
+  * Status (Active/Inactive)
+  * YES/NO columns
+
+Properties:
+
+* Used in Data Warehousing
+* Not good for OLTP (lots of DML)
+
+**Check ROWID (Internal Address)**
+```
+SELECT ROWID, empno FROM emp;
+```
+> ROWID helps Oracle locate rows directly → index points to ROWID.
