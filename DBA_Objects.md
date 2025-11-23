@@ -130,7 +130,7 @@ _View status becomes INVALID._
 ```
 _Check again → status becomes VALID._
 
-## Indexes
+## Indexes - Part 1
 
 Indexes make searching faster.
 
@@ -196,3 +196,152 @@ Properties:
 SELECT ROWID, empno FROM emp;
 ```
 > ROWID helps Oracle locate rows directly → index points to ROWID.
+
+## Indexes - Part 2
+
+**1. What's B-Tree Index?**
+
+A **B-Tree (Balanced Tree)** index is the most commonly used index in Oracle.
+It works best when the column has unique or almost unique values.
+
+Examples:
+
+Roll number, employee ID, Aadhaar number, mobile number, invoice number etc.
+
+> How it works:
+> B-Tree index arranges values like a balanced tree:
+> * If the searched value is less → goes to left branch
+> * If it is greater → goes to right branch
+> * Oracle avoids scanning all rows — it jumps directly to the value
+
+> So searching becomes FAST.
+
+* **Creating a B-Tree Index**
+```
+create index <index_name>
+on table_name (column_name);
+```
+**Example:**
+```
+create index ind_sha100_roll
+on sha100(roll);
+```
+**2. What's Bitmap Index?**
+
+**Bitmap index** is used when a column has very few (repeated) values.
+
+Examples:
+
+•Gender (M/F)
+
+•Department (HR, IT, SALES)
+
+•Marital status
+
+•Boolean columns (Y/N)
+
+> Bitmap indexes store values in the form of bits (0/1).
+> They are great for read-heavy data warehouses.
+
+* **Creating a Bitmap Index**
+```
+create bitmap index ind_sha100_gender
+on sha100(gender);
+```
+**3. Index Scan vs Full Table Scan**
+
+**Index Scan**
+
+Oracle uses this when the WHERE condition matches the indexed column.
+
+**Example:**
+```
+SELECT * FROM sha100 WHERE roll = 52;
+```
+_If roll has an index → Oracle performs Index Scan._
+
+> This is fast because Oracle directly jumps to the row using the index → fewer blocks read → less CPU & I/O.
+
+**Full Table Scan**
+
+When Oracle reads every row in the table.
+
+Happens when:
+* No index exists
+* The column in WHERE clause is not indexed
+* Query returns a large % of the table
+* Bitmap index not suitable for that condition
+
+**Example:**
+```
+SELECT * FROM sha100 WHERE gender = 'M';
+```
+_If only roll has index → Oracle will Full Scan because gender is not indexed._
+
+**4. How to check if Oracle used Index Scan or Full Scan**
+
+Enable autotrace:
+```
+SET AUTOTRACE ON;
+SET TIME ON;
+SET TIMING ON;
+```
+Then run queries. Oracle will show:
+* INDEX RANGE SCAN
+* TABLE FULL SCAN
+* INDEX UNIQUE SCAN
+Based on your query.
+
+**5. Who can create Indexes?**
+
+Indexes are created on tables inside a schema.
+So:
+* SYS cannot create index on SCOTT tables
+* Only the owner of the table or a user with privileges can create it.
+
+> Example:
+> SCOTT can create index on SCOTT table.
+
+**6. Example(as SCOTT user)**
+
+* Create table
+```
+CREATE TABLE sha100(
+    roll NUMBER(6),
+    ename VARCHAR2(6),
+    sal NUMBER(10),
+    gender VARCHAR2(4)
+);
+```
+* Insert data
+```
+INSERT INTO sha100 VALUES (&roll, '&ename', &sal, '&gender');
+COMMIT;
+```
+* Create B-Tree index
+```
+CREATE INDEX ind_sha100_roll
+ON sha100(roll);
+```
+* Query using index:
+```
+SELECT * FROM sha100 WHERE roll = 52;
+```
+_Oracle will do index scan._
+
+* Create Bitmap index
+```
+CREATE BITMAP INDEX ind_sha100_m
+ON sha100(gender);
+```
+* Query:
+```
+SELECT * FROM sha100 WHERE gender = 'M';
+```
+_Oracle will use bitmap index._
+
+**7. View to check Indexes**
+
+```
+SELECT * FROM **dba_indexes** WHERE table_name = 'SHA100';
+```
