@@ -13,6 +13,7 @@ Oracle supports two major backup types:
 * Performed using EXPDP/IMPDP
 * Good for data movement and migration
 * Not suitable for disaster recovery
+
 **B. Physical Backup**
 * Backup of physical Oracle files:
   * Datafiles
