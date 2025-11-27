@@ -26,6 +26,8 @@ Oracle supports two major backup types:
   * Manual OS copy (old method)
 
 ### 3. HOT Backup (Online Backup)
+also known as **Inconsistent Backup.**
+
 > **Database is UP and RUNNING.**
 
 * Requirements:
@@ -50,6 +52,8 @@ ARCHIVELOG mode must be enabled.
 * Final result = 30 rows
 
 ### 4. COLD Backup (Offline Backup)
+also known as **Consistent backup.**
+
 > **Database must be DOWN.**
 
 * Requirements:
@@ -95,12 +99,24 @@ SHUTDOWN IMMEDIATE;
 4. Create backup directory (OS level)
 ```
 mkdir -p /u02/cold_bkp/
+chown -R oracle:oinstall /u02
+chmod -R 775 /u02
+
+$ cd /u01/app/oracle/oradata/PROD/
 ```
 5. Copy all important files
 ```
+# Datafiles
 cp *.dbf /u02/cold_bkp/
-cp *.ctl /u02/cold_bkp/
+
+# Controlfiles
+cp control01.ctl /u02/cold_bkp/
+cp control02.ctl /u02/cold_bkp/
+
+# Redo log files
 cp *.log /u02/cold_bkp/
+
+# SPFILE or PFILE
 cp spfile* /u02/cold_bkp/
 ```
 6. Start database again
@@ -109,17 +125,58 @@ STARTUP;
 ```
 > Cold backup = restore only, no recovery.
 
+> Because database was shut down → data consistent → no need for redo/archivelog recovery.
+
 ### 7. Steps for Manual Hot Backup
-**Switch to ARCHIVELOG mode**
+1. Check file locations
+```
+SELECT name FROM v$datafile;
+SELECT name FROM v$controlfile;
+SHOW PARAMETER spfile;
+```
+2. Switch database to ARCHIVELOG mode
 ```
 SHUTDOWN IMMEDIATE;
 STARTUP MOUNT;
 ALTER DATABASE ARCHIVELOG;
 ALTER DATABASE OPEN;
 ```
-* **Copy files while DB is running**
-* Same copy commands as cold backup.
-> Hot backup = restore + recover.
+3. Create backup directory
+```
+mkdir -p /u02/hot_bkp/
+chown -R oracle:oinstall /u02
+chmod -R 775 /u02
+```
+4. Put database in hot backup mode
+```
+alter database begin backup; 
+```
+5. Copy all files while DB is running
+```
+cd /u01/app/oracle/oradata/PROD/
+
+cp *.dbf /u02/hot_bkp/
+cp control01.ctl /u02/hot_bkp/
+cp *.log /u02/hot_bkp/
+
+cd $ORACLE_HOME/dbs/
+cp spfile* /u02/hot_bkp/
+
+cd /u01/app/oracle/fast_recovery_area/PROD/
+cp control02.ctl /u02/hot_bkp/
+
+cd archivelog/
+cp -r . /u02/hot_bkp/
+```
+6. End hot backup mode
+```
+alter database end backup; 
+```
+* Hot backup is taken **when DB is running**.
+* Every tablespace enters backup mode internally.
+* Archive logs + redo logs needed for **recovery**.
+
+> Hot Backup = Restore + Recover (because DB is online → data changes continue).
 
 ### 8. RMAN (Recovery Manager)
 > Oracle’s official tool for physical backup, restore, and recovery.
@@ -174,3 +231,74 @@ SHOW ALL;
 * Applies redo/archivelogs to make DB consistent
 
 Both steps will be practiced later.
+
+## Backup & Recovery – Day 2
+### 1. Restore vs Recover
+* Restore → Bring back files from backup (datafiles, spfile, controlfile, archivelogs).
+* Recover → Apply redo + archivelogs to make the database consistent by reaching the correct SCN.
+
+### 2. Restore SPFILE
+Used when spfile is deleted or corrupted.
+
+```
+. oraenv
+prod
+rman target /
+```
+```
+_rman>_
+
+startup nomount;
+restore spfile from 'autobackup_location';
+shutdown immediate;
+startup;
+```
+### 3. Restore CONTROLFILE
+Required when controlfile is lost → database cannot mount.
+
+```
+. oraenv
+prod
+rman target /
+```
+```
+_rman>_
+
+startup nomount;
+restore controlfile from 'backup_location';
+alter database mount;
+restore database;
+recover database;
+alter database open resetlogs;
+```
+
+### 4. Restore Full Database
+(When a datafile is lost or corrupted)
+
+* Pre-req backup:
+```
+_rman>_ backup database plus archivelog;
+```
+* Steps:
+```
+_rman>_
+
+startup nomount;
+alter database mount;
+restore database;
+recover database;
+alter database open resetlogs;
+```
+
+**5. Why RESETLOGS?**
+
+* Controlfile restored
+* New SCN & redo sequence created
+* Must open database with resetlogs
+
+**6. Archive Logs Role**
+
+During recovery, RMAN applies:
+* Online redo
+* Archived logs
+  >To bring database forward from the backup time to the latest possible SCN.
