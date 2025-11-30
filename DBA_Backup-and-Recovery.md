@@ -302,3 +302,198 @@ During recovery, RMAN applies:
 * Online redo
 * Archived logs
   >To bring database forward from the backup time to the latest possible SCN.
+
+## Backup & Recovery – Day 3
+### 1. Level 0 Backup
+
+**Level 0 = Full Backup + Tag mark**
+
+* This is the base backup.
+* RMAN stores all blocks required to rebuild the database.
+* Future incremental backups (Level 1) use this as the baseline.
+
+* Command:
+```
+BACKUP INCREMENTAL LEVEL 0 DATABASE;
+```
+### 2. Incremental Backup
+RMAN supports two types of incremental backups:
+
+**2.1 Differential Incremental**
+
+* Backs up only the blocks changed since the last Level 0 OR last Level 1
+* This is space-efficient but has multiple dependency chains.
+
+* Command:
+```
+BACKUP INCREMENTAL LEVEL 1 DATABASE;
+```
+
+* Differential Backup Example (Mon–Sat)
+  * Sun⇒    Level 0 (full backup)
+  * Mon⇒    L1 → changes from Sun to Mon
+  * Tue⇒    L1 → changes from Mon to Tue
+  * Wed⇒    L1 → changes from Tue to Wed
+  * Thu⇒    L1 → changes from Wed to Thu
+  * Fri⇒    L1 → changes from Thu to Fri
+  * Sat⇒    L1 → changes from Fri to Sat
+  * Sun⇒    New L0
+
+> **Dependency**: If Monday’s backup is missing, Tuesday cannot be recovered.
+> **Advantage**: Takes less space.
+
+**2.2 Cumulative Incremental**
+
+Backs up all blocks changed since the last Level 0 only.
+
+* Command:
+```
+BACKUP INCREMENTAL LEVEL 1 CUMULATIVE DATABASE;
+```
+
+* Cumulative Example (Mon–Sat)
+  * Sun⇒    Level 0
+  * Mon⇒    L1 (Sun → Mon)
+  * Tue⇒    L1 (Sun → Tue)
+  * Wed⇒    L1 (Sun → Wed)
+  * Thu⇒    L1 (Sun → Thu)
+  * Fri⇒    L1 (Sun → Fri)
+  * Sat⇒    L1 (Sun → Sat)
+  * Sun⇒    New L0
+
+> **Advantage**: If a Tue/Thu backup is missing → recovery still possible using Sat backup.
+Reliable & easier recovery.
+> **Disadvantage**: Takes more storage.
+
+### RMAN Parameters 
+* When we run:
+```
+SHOW ALL;
+```
+  * 1. RETENTION POLICY
+```
+CONFIGURE RETENTION POLICY TO REDUNDANCY 1;
+```
+> How long RMAN keeps backups before marking them “OBSOLETE”.
+
+Two options:
+
+a) Redundancy
+```
+CONFIGURE RETENTION POLICY TO REDUNDANCY 2;
+```
+> Keep 2 copies of backups. Older ones become obsolete.
+
+b) Recovery window
+```
+CONFIGURE RETENTION POLICY TO RECOVERY WINDOW OF 7 DAYS;
+```
+> RMAN ensures DB can be recovered to any time in the last 7 days.
+
+  * 2. BACKUP OPTIMIZATION
+```
+CONFIGURE BACKUP OPTIMIZATION ON;
+```
+> If the file is already backed up and unchanged → RMAN skips it.
+> Default: OFF.
+
+  * 3. DEFAULT DEVICE TYPE
+```
+CONFIGURE DEFAULT DEVICE TYPE TO DISK;
+```
+> RMAN will write backups to DISK unless specified otherwise.
+Other option → SBT (tape backup via vendor).
+
+  * 4. CONTROLFILE AUTOBACKUP
+```
+CONFIGURE CONTROLFILE AUTOBACKUP ON;
+```
+>  After every backup or DB structural change,
+>  RMAN automatically backs up:
+>  * Controlfile
+>  * SPFILE
+
+>  Very important in real-world scenarios.
+
+  * 5. CHANNEL SETTINGS
+```
+CONFIGURE CHANNEL DEVICE TYPE DISK FORMAT '/u02/rman_bkp/%U.bkp';
+```
+> Defines:
+> * Where backups will be stored
+> * Number of channels (parallelism)
+> * Formats of backup files
+```
+CONFIGURE DEVICE TYPE DISK PARALLELISM 2 BACKUP TYPE TO BACKUPSET;
+```
+> Two channels, and backup format = backupset.
+
+  * 6. ARCHIVELOG DELETION POLICY
+```
+CONFIGURE ARCHIVELOG DELETION POLICY TO APPLIED ON ALL STANDBY;
+```
+Options:
+* NONE (default)
+* APPLIED ON ALL STANDBY
+* BACKED UP n TIMES
+
+> Controls when archived logs can be deleted.
+
+  * 7. ENCRYPTION SETTINGS
+```
+CONFIGURE ENCRYPTION FOR DATABASE OFF;
+CONFIGURE ENCRYPTION ALGORITHM 'AES128';
+```
+> If backup encryption is ON, RMAN encrypts all backup pieces.
+Useful in secure environments.
+
+  * 8. COMPRESSION SETTINGS
+```
+CONFIGURE COMPRESSION ALGORITHM 'BASIC';
+CONFIGURE BACKUP OPTIMIZATION ON;
+```
+> Backups use compression → reduces file size.
+
+  * 9. SNAPSHOT CONTROLFILE NAME
+```
+CONFIGURE SNAPSHOT CONTROLFILE NAME TO '/u01/app/oracle/.../snapcf_PROD.f';
+```
+> RMAN uses a temporary controlfile during backup operations.
+> This parameter defines its location.
+
+  * 10. AUXILIARY CHANNEL
+(Only seen when configured)
+```
+CONFIGURE AUXNAME FOR DATAFILE 5 TO '/u02/aux_datafile_05.dbf';
+```
+> Used during duplicate database, tablespace point-in-time recovery, etc.
+
+  * 11. MAXSETSIZE
+```
+CONFIGURE MAXSETSIZE TO 5G;
+```
+> Defines the maximum size of a single backupset.
+
+  * 12. DELETE OBSOLETE BEHAVIOR
+(Shows based on retention policy)
+```
+CONFIGURE RETENTION POLICY TO REDUNDANCY 1;
+```
+> Control when backups automatically get marked obsolete.
+
+  * 13. BACKUP TYPE
+```
+CONFIGURE DEVICE TYPE DISK BACKUP TYPE TO BACKUPSET;
+```
+> Backup will be taken in backupset format (default).
+> Alternative is image copy.
+
+  * 14. CONTROLFILE AUTOBACKUP FORMAT
+```
+CONFIGURE CONTROLFILE AUTOBACKUP FORMAT FOR DEVICE TYPE DISK TO '%F';
+``` 
+> Defines naming pattern for controlfile autobackups.
+
+  * 15. DB_UNIQUE_NAME (Indirect RMAN related)
+> RMAN shows it because backups are tagged automatically using DB name.
+
