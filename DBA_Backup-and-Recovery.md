@@ -497,3 +497,160 @@ CONFIGURE CONTROLFILE AUTOBACKUP FORMAT FOR DEVICE TYPE DISK TO '%F';
   * 15. DB_UNIQUE_NAME (Indirect RMAN related)
 > RMAN shows it because backups are tagged automatically using DB name.
 
+
+## Backup & Recovery – Day 4
+> **When a datafile becomes missing, corrupted, or accidentally deleted, a DBA should restore only that affected file while keeping the database running as much as possible.**
+
+### 1. SYSTEM Datafile (system01.dbf)
+> SYSTEM tablespace contains data dictionary.
+> It cannot go offline, and we cannot restore it while DB is open.
+
+* **If SYSTEM datafile is missing**
+
+1. Shut down database
+```
+SHUTDOWN IMMEDIATE;
+or,
+SHUTDOWN ABORT;
+```
+2. Mount database
+```
+STARTUP MOUNT;
+```
+3. Restore the SYSTEM datafile
+```
+RMAN TARGET /
+RESTORE DATAFILE 1;
+RECOVER DATAFILE 1;
+```
+4. Open database
+```
+ALTER DATABASE OPEN;
+```
+
+### 2. SYSAUX Datafile (sysaux01.dbf)
+> SYSAUX is always online but can be taken offline, unlike SYSTEM.
+
+* **If SYSAUX is missing**
+
+1. Take SYSAUX datafile offline
+```
+ALTER DATABASE DATAFILE '/u01/app/oracle/oradata/PROD/sysaux01.dbf' OFFLINE;
+```
+2. Restore using RMAN
+```
+RMAN TARGET /
+RESTORE DATAFILE '/u01/app/oracle/oradata/PROD/sysaux01.dbf';
+RECOVER DATAFILE '/u01/app/oracle/oradata/PROD/sysaux01.dbf';
+```
+3. Bring it online
+```
+ALTER DATABASE DATAFILE '/u01/app/oracle/oradata/PROD/sysaux01.dbf' ONLINE;
+```
+
+### 3. UNDO Datafile (undotbs01.dbf)
+> UNDO is **critical** and **cannot be taken offline when DB is open**.
+
+* **If UNDO datafile is missing**
+
+1. Shut down
+```
+SHUTDOWN IMMEDIATE;
+or,
+SHUTDOWN ABORT;
+```
+2. Mount
+```
+STARTUP MOUNT;
+```
+3. Restore the UNDO datafile
+```
+RMAN TARGET /
+RESTORE DATAFILE '/u01/app/oracle/oradata/PROD/undotbs01.dbf';
+RECOVER DATAFILE '/u01/app/oracle/oradata/PROD/undotbs01.dbf';
+```
+4. Open database
+```
+ALTER DATABASE OPEN;
+```
+
+* **If UNDO is severely damaged and cannot be recovered**
+
+Create a new UNDO tablespace:
+```
+CREATE UNDO TABLESPACE undotbs2 
+DATAFILE '/u01/app/oracle/oradata/PROD/undotbs02.dbf' SIZE 50M;
+```
+Switch DB to use the new UNDO:
+```
+ALTER SYSTEM SET undo_tablespace=undotbs2;
+```
+
+### 4. TEMP Datafile (temp01.dbf)
+> TEMP is not backed up, and cannot be restored.
+
+* **If TEMP is missing**
+
+1. Drop TEMP tablespace
+```
+DROP TABLESPACE temp INCLUDING CONTENTS AND DATAFILES;
+```
+2. Re-create a new TEMP tablespace
+```
+CREATE TEMPORARY TABLESPACE temp
+TEMPFILE '/u01/app/oracle/oradata/PROD/temp01.dbf' SIZE 50M;
+```
+3. Set default
+```
+ALTER DATABASE DEFAULT TEMPORARY TABLESPACE temp;
+```
+
+### 5. USER Datafiles (Example: users01.dbf)
+> These can be taken offline while DB is running.
+
+* **If USERS datafile is missing**
+
+1. Offline the datafile (DB stays open)
+```
+ALTER DATABASE DATAFILE <id> OFFLINE;
+```
+or with full path
+```
+ALTER DATABASE DATAFILE '/path/users01.dbf' OFFLINE;
+```
+2. Restore with RMAN
+```
+RMAN TARGET /
+RESTORE DATAFILE <id>;
+RECOVER DATAFILE <id>;
+```
+3. Bring online
+```
+ALTER DATABASE DATAFILE <id> ONLINE;
+```
+**_This allows all other users & sessions to continue working._**
+
+### 6. CONTROL FILE Missing
+1. Startup NOMOUNT
+```
+STARTUP NOMOUNT;
+```
+2. Restore from autobackup
+```
+RMAN TARGET /
+RESTORE CONTROLFILE FROM AUTOBACKUP;
+```
+3. Mount
+```
+ALTER DATABASE MOUNT;
+```
+4. Restore & recover database
+```
+RESTORE DATABASE;
+RECOVER DATABASE;
+```
+5. Open with resetlogs
+```
+ALTER DATABASE OPEN RESETLOGS;
+```
+
