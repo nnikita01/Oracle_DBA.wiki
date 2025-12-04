@@ -654,3 +654,213 @@ RECOVER DATABASE;
 ALTER DATABASE OPEN RESETLOGS;
 ```
 
+## Backup & Recovery – Day 5
+### 1. Database Restore/Refresh from One Server to Another
+
+A _refresh_ means restoring a production database (PROD) backup taken from Server-1 onto Server-2.
+
+**1.1 Environment Setup**
+
+Server-1 (VM1)
+* IP: 192.168.1.10
+* DB Name: PROD
+
+On this server we perform:
+```
+RMAN> backup database plus archivelog;
+```
+> This backup must then be transferred to Server-2.
+
+**1.2 Transferring Backups to Server-2**
+
+Ways to transfer:
+* SCP (secure copy)
+* Shared folder
+* Pen drive
+* Google Drive / cloud
+
+* Example using SCP:
+```
+scp <filename> <username>@<ip>:<destination>
+scp <filename> oracle@192.168.1.11:/u02/backup
+```
+**1.3 Server-2 (VM2) Setup**
+
+* IP: 192.168.1.11
+* Fresh OS Linux installed
+* Oracle 19c software installed
+
+* Steps on Server-2
+
+**Step 1: Create backup directory**
+```
+# mkdir -p /u02/backup
+# chown -R oracle:oinstall /u02
+# chmod -R 775 /u02
+```
+> Copy all backup pieces into /u02/backup.
+  
+**Step 2: Configure Oracle environment**
+  * vi /etc/oratab
+```
+prod:/u01/app/oracle/product/19.0.0/dbhome_1:N
+```
+  * or temporary setup via exports:
+```
+export ORACLE_HOME=/u01/app/oracle/product/19.0.0/dbhome_1
+export ORACLE_SID=prod
+export PATH=$PATH:$ORACLE_HOME/bin
+```
+
+**Step 3: Set environment & start RMAN**
+```
+. oraenv
+prod
+```
+```
+$ rman target /
+```
+
+**Step 4: Startup NOMOUNT using temporary RMAN instance**
+```
+RMAN> startup nomount;
+```
+> we will get a warning because there is no spfile or pfile, but RMAN creates a temporary instance so restore can happen.
+
+**Step 5: Restore spfile from backup**
+```
+RMAN> restore spfile from 'autobackup_location';
+```
+
+**Step 6: Create pfile from restored spfile**
+  * Open a new terminal
+```
+. oraenv
+prod
+sqlplus / as sysdba
+SQL> create pfile from spfile;
+```
+> Why this step?
+> * Because the pfile must be edited to create required directories such as:
+> * adump
+> * controlfile locations
+> * diagnostic locations
+
+  * Check pfile:
+```
+! cd $ORACLE_HOME/dbs
+! cat initprod.ora
+```
+  * Create required directories:
+```
+mkdir -p /u01/app/oracle/admin/prod/adump
+mkdir -p /u01/app/oracle/oradata/PROD
+mkdir -p /u01/app/oracle/fast_recovery_area/PROD
+```
+**Step 7: Restart instance NOMOUNT using restored spfile**
+  
+  * Back to RMAN terminal:
+```
+RMAN> shutdown immediate;
+RMAN> startup nomount;
+```
+> Now instance reads the restored spfile correctly.
+
+**Step 8: Restore controlfile**
+```
+RMAN> restore controlfile from 'autobackup_location';
+```
+
+**Step 9: Mount the database**
+```
+RMAN> alter database mount;
+```
+
+**Step 10: Catalog the backup location**
+
+Important step:
+```
+RMAN> catalog start with '/u02/backup';
+```
+
+> Reason:
+> * The restored controlfile still contains old FRA paths from Server-1.
+> * Catalog updates the controlfile with new backup locations from Server-2.
+
+**Step 11: Restore the database**
+```
+RMAN> restore database;
+```
+**Step 12: Recover the database**
+```
+RMAN> recover database;
+```
+**Step 13: Open with RESETLOGS**
+```
+RMAN> alter database open resetlogs;
+```
+
+> Why resetlogs?
+> * SCN changes after restore.
+> * New online redo log sequence starts from 1.
+
+### 2. Database Duplication (Clone Database)
+Purpose is to Create an identical copy of PROD for:
+* Testing
+* Upgrades
+* Development
+* Troubleshooting
+
+**2.1 Server Requirements**
+  
+Source Server (VM1)
+* PROD database
+* Listener running
+```
+IP: 192.168.1.10
+Port: 1521
+```
+
+Target Server (VM2)
+* Oracle Linux installed
+* Oracle 19c software installed
+* No database created yet
+
+**Steps to Create Duplicate Database (PROD → PRODCLONE)**
+  * Step 1: Ensure listener is running on Source DB
+```
+lsnrctl start
+```
+  * Step 2: Copy password file to Target DB
+```
+cd $ORACLE_HOME/dbs
+scp orapwprod oracle@192.168.1.11:/u01/app/oracle/product/19.0.0/dbhome_1/dbs/
+```
+Rename on target:
+```
+mv orapwprod orapwprodclone
+```
+  * Step 3: Create init file on Target DB
+```
+vi initprodclone.ora
+```
+Minimum entries:
+```
+db_name=prod
+```
+  * Step 4: Startup auxiliary instance NOMOUNT
+```
+. oraenv
+prodclone
+sqlplus / as sysdba
+
+SQL> startup nomount;
+```
+  * Step 5: Connect RMAN
+```
+rman target sys/oracle@prod 
+
+connect auxiliary sys/oracle@prodclone
+```
+
+* Step 6: Run script
