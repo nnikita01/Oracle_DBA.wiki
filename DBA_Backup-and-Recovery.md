@@ -804,63 +804,200 @@ RMAN> alter database open resetlogs;
 > * SCN changes after restore.
 > * New online redo log sequence starts from 1.
 
-### 2. Database Duplication (Clone Database)
+## Backup & Recovery – Day 6
+
+### 1. Clone Database (Duplicate Database)
 Purpose is to Create an identical copy of PROD for:
 * Testing
 * Upgrades
 * Development
 * Troubleshooting
 
-**2.1 Server Requirements**
-  
-Source Server (VM1)
-* PROD database
-* Listener running
-```
-IP: 192.168.1.10
+**Source Server (VM1)**
+
+DB Name: PROD
+IP: 192.168.56.10
 Port: 1521
+
+*** Steps on Server 1 (VM1)**
+
+**1. Configure Listener**
+
+Already present for PROD.
+
+**2. Copy password file to Server 2**
+```
+scp $ORACLE_HOME/dbs/orapwprod oracle@192.168.56.11:/u01/app/oracle/product/19.0.0/dbhome_1/dbs/
 ```
 
-Target Server (VM2)
-* Oracle Linux installed
+**3. Take a full backup**
+```
+rman target /
+RMAN> backup database plus archivelog;
+```
+
+*** Steps on Server 2 (VM2) — Clone DB (PRODC)**
+
+**Pre-requirements**
+* OS Linux installed
 * Oracle 19c software installed
-* No database created yet
+* New SID = prodc
 
-**Steps to Create Duplicate Database (PROD → PRODCLONE)**
-  * Step 1: Ensure listener is running on Source DB
+**1. Edit oratab**
 ```
-lsnrctl start
+vi /etc/oratab
+prodc:/u01/app/oracle/product/19.0.0/dbhome_1:N
+:wq!
 ```
-  * Step 2: Copy password file to Target DB
+**2. Password File**
+
+  * (Copy received file:)
 ```
 cd $ORACLE_HOME/dbs
-scp orapwprod oracle@192.168.1.11:/u01/app/oracle/product/19.0.0/dbhome_1/dbs/
+cp orapwprod orapwprodc
 ```
-Rename on target:
+**3. Create parameter file for clone DB**
 ```
-mv orapwprod orapwprodclone
+cd $ORACLE_HOME/dbs
+vi initprodc.ora
 ```
-  * Step 3: Create init file on Target DB
+  * Add:
 ```
-vi initprodclone.ora
+db_name='prod'
 ```
-Minimum entries:
+  > (SID is prodc but cloned DB name must match source DB name.)
+
+  * Save:
 ```
-db_name=prod
+:wq!
 ```
-  * Step 4: Startup auxiliary instance NOMOUNT
+**4. Configure TNS Entry**
+
+  * Using netmgr:
+```
+$ netmgr
+```
+Create entry:
+* Net service name: prodc
+* Host: 192.168.56.10
+* Port: 1521
+* Service name: prod
+
+  * Verify:
+```
+tnsping prodc
+```
+
+**5. Startup instance in NOMOUNT**
 ```
 . oraenv
-prodclone
-sqlplus / as sysdba
+prodc
 
+sqlplus / as sysdba
 SQL> startup nomount;
 ```
-  * Step 5: Connect RMAN
+**6. Create required admin directories**
 ```
-rman target sys/oracle@prod 
+mkdir -p /u01/app/oracle/admin/prodc/adump
+mkdir -p /u01/app/oracle/oradata/PRODC
+mkdir -p /u01/app/oracle/fast_recovery_area/PRODC
+```
+**7. Connect RMAN for duplicate**
+```
+rman target sys/oracle@prodc
 
-connect auxiliary sys/oracle@prodclone
+rman> connect auxiliary sys/oracle
+```
+  * RMAN shows:
+> dbid = xxxxxxxx
+
+**8. Run Duplicate Script**
 ```
 
-* Step 6: Run script
+```
+
+  * After duplicate completes, test the DB:
+```
+sqlplus / as sysdba
+SQL> select name, open_mode from v$database;
+```
+  * Check datafiles
+```
+select file#, name from v$datafile;
+```
+  * Check controlfiles
+```
+select name from v$controlfile;
+```
+  * Check spfile
+```
+show parameter spfile;
+```
+
+### 2. Block Corruption (Concept)
+Block corruption means when a portion of the datafile becomes unreadable — similar to a scratched CD.
+Even if the datafile exists, the database may not open or queries may fail.
+
+### 3. Catalog Recovery (RMAN Catalog Database)
+A recovery catalog is a separate database that stores backup metadata for many other databases.
+
+**Why use Catalog?**
+* Controlfile only stores limited backup history.
+* For multiple DBs (PROD, ORCL, ORCLC, ORCLD), it becomes difficult to check FRA for each.
+* Catalog centralizes all backup information in one place.
+
+* **Steps (Conceptual)**
+1. Create a tablespace in catalog DB.
+2. Create a user with necessary privileges.
+3. Register databases:
+
+Once registered, all backup metadata becomes visible from the catalog DB.
+
+Note: In modern environments this is optional, not mandatory.
+
+### 4. Physical Backup Summary (RMAN)
+Covers:
+* Datafiles
+* Controlfiles
+* Spfile
+* Tempfiles
+* Archivelogs
+* Full DB
+* Full DB + archivelog
+* Level 0 / Level 1 backups
+* Restore & recover
+* Clone database
+
+Tools:
+* **RMAN**
+
+### 5. Logical Backup (EXPDP / IMPDP)
+Logical backup exports actual objects, not physical blocks.
+
+**Backup types:**
+* Full database
+* Tablespace
+* Schema
+* Table
+* SCN-based
+* Timestamp-based
+* DBLink-based export
+
+`Logical backup file is called a dump file (.dmp).`
+
+Pre-requisites:
+
+1. Create OS directory
+```
+mkdir -p /u02/expdp
+chown oracle:oinstall /u02/expdp
+chmod 775 /u02/expdp
+```
+2. Create Oracle directory object
+```
+SQL> create directory sha as '/u02/expdp';
+```
+3. Grant access
+```
+grant read, write on directory sha to scott;
+```
