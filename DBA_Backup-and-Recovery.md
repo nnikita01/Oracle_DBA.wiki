@@ -965,49 +965,126 @@ Once registered, all backup metadata becomes visible from the catalog DB.
 
 Note: In modern environments this is optional, not mandatory.
 
-### 4. Physical Backup Summary (RMAN)
-Covers:
-* Datafiles
-* Controlfiles
+## Backup & Recovery – Day 7
+
+### 1. Physical and Logical Backup
+
+**Physical Backup**
+
+Backup taken block-by-block from the database. It includes:
 * Spfile
-* Tempfiles
-* Archivelogs
-* Full DB
-* Full DB + archivelog
-* Level 0 / Level 1 backups
-* Restore & recover
-* Clone database
-
-Tools:
-* **RMAN**
-
-### 5. Logical Backup (EXPDP / IMPDP)
-Logical backup exports actual objects, not physical blocks.
-
-**Backup types:**
+* Control file
+* Datafiles
 * Full database
 * Tablespace
+* Level 0
+* Level 1
+
+Physical backup is managed by RMAN and stored as autobackup files or backupset files.
+
+**Logical Backup**
+
+Backs up only SQL statements required to re-create data. It includes:
+* Full database logical backup
+* SCN-based backup
+* Tablespace
+* Timestamp-based backup
 * Schema
-* Table
-* SCN-based
-* Timestamp-based
-* DBLink-based export
+* Individual table
+* Rows (specific rows using queries)
+* Tables via dblink
 
-`Logical backup file is called a dump file (.dmp).`
+Tools used:
+* expdp (for export / logical backup)
+* impdp (for import / logical restore)
 
-Pre-requisites:
+Logical backup file is called a dump file. It does not use RMAN, It generates `.dmp` files.
 
-1. Create OS directory
+### 2. Important Difference
+
+In RMAN, backup automatically goes to FRA location as:
+* Autobackup
+* Backupset
+
+For EXPDP, we must manually create:
+* Physical directory (OS level)
+* Logical directory (Database level)
+* Grant permissions
+
+### 3. Steps to Perform Logical Backup (EXPDP)
+
+Step 1. Create physical directory at OS level
 ```
 mkdir -p /u02/expdp
-chown oracle:oinstall /u02/expdp
-chmod 775 /u02/expdp
+chown -R oracle:oinstall /u02
+chmod -R 775 /u02
 ```
-2. Create Oracle directory object
+Step 2. Create logical directory inside database
 ```
 SQL> create directory sha as '/u02/expdp';
 ```
-3. Grant access
+If it says already exists:
 ```
-grant read, write on directory sha to scott;
+SQL> create or replace directory sha as '/u02/expdp';
 ```
+> This location is the physical path where dump files will be stored.
+
+Step 3. Grant required permissions
+```
+SQL> grant read, write on directory sha to system;
+SQL> grant read, write on directory sha to scott;
+SQL> grant read, write on directory sha to hr;
+```
+
+Step 4. Take the logical backup
+* Example:
+```
+expdp username/password directory=sha dumpfile=full_orcl.dmp logfile=full_orcl.log
+```
+Dumpfile contains the actual backup. Logfile is optional.
+
+### 4. Important EXPDP Parameters
+
+* Examples:
+
+**Full backup**
+```
+full=y
+dumpfile=full_orcl.dmp
+```
+
+**Tablespace backup**
+```
+tablespaces=users
+dumpfile=users_orcl.dmp
+```
+
+**Table backup**
+```
+tables=emp
+dumpfile=emp_orcl.dmp
+```
+
+**Schema backup**
+```
+schemas=scott
+dumpfile=scott_orcl.dmp
+```
+
+### 5. Commands to View Datapump Help
+```
+. oraenv
+orcl
+expdp help=y
+impdp help=y
+```
+
+### 6. Check if any datapump job is running
+```
+ps -ef | grep expdp
+```
+or check datapump views:
+```
+select * from dba_datapump_jobs;
+```
+
