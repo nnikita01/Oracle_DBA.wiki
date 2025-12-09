@@ -913,7 +913,17 @@ rman> connect auxiliary sys/oracle
 
 **8. Run Duplicate Script**
 ```
-
+RUN {
+  DUPLICATE DATABASE TO prodc
+  FROM ACTIVE DATABASE
+  SPFILE
+    PARAMETER_VALUE_CONVERT('prod','prodc')
+    SET db_name='prodc'
+    SET control_files='/u01/app/oracle/oradata/PRODC/control01.ctl','/u01/app/oracle/fast_recovery_area/PRODC/control02.ctl'
+    SET db_file_name_convert='/u01/app/oracle/oradata/PROD/','/u01/app/oracle/oradata/PRODC/'
+    SET log_file_name_convert='/u01/app/oracle/oradata/PROD/','/u01/app/oracle/oradata/PRODC/'
+  NOFILENAMECHECK;
+}
 ```
 
   * After duplicate completes, test the DB:
