@@ -388,3 +388,145 @@ tail -f alert_prod.log
 <img width="1440" height="241" alt="Screenshot 2025-11-18 at 9 04 59 PM" src="https://github.com/user-attachments/assets/202b4c54-1901-418f-963f-29405640d22b" />
 
 ***
+## Assignment 06. Backup
+1. Perform Hot Backup
+(here we will work with two terminals)
+```
+SELECT name FROM v$datafile;
+SELECT name FROM v$controlfile;
+SHOW PARAMETER spfile;
+```
+```
+SHUTDOWN IMMEDIATE;
+STARTUP MOUNT;
+ALTER DATABASE ARCHIVELOG;
+ALTER DATABASE OPEN;
+```
+```
+mkdir -p /u02/hot_bkp/
+chown -R oracle:oinstall /u02
+chmod -R 775 /u02
+```
+```
+alter database begin backup; 
+```
+```
+cd /u01/app/oracle/oradata/PROD/
+
+cp *.dbf /u02/hot_bkp/
+cp control01.ctl /u02/hot_bkp/
+cp *.log /u02/hot_bkp/
+
+cd $ORACLE_HOME/dbs/
+cp spfile* /u02/hot_bkp/
+
+cd /u01/app/oracle/fast_recovery_area/PROD/
+cp control02.ctl /u02/hot_bkp/
+
+cd archivelog/
+cp -r . /u02/hot_bkp/
+
+cd /u02
+cp control03.ctl /u02/hot_bkp/
+```
+```
+alter database end backup;
+```
+<img width="798" height="582" alt="Screenshot 2025-12-11 at 8 30 34 PM" src="https://github.com/user-attachments/assets/0366deda-1694-4297-b78c-6a8605b21e01" />
+
+2. Perform Cold Backup
+  * Check current datafile, controlfile, spfile locations and Archive log_mode
+```
+SELECT name FROM v$datafile;
+SELECT name FROM v$controlfile;
+SHOW PARAMETER spfile;
+SELECT log_mode FROM v$database;
+```
+  * Bring DB in NOARCHIVELOG mode then shutdown DB
+```
+shutdown immediate;
+startup mount;
+alter database noarchivelog;
+alter database open;
+
+shut immediate;
+```
+  * Create backup directory (OS level)
+```
+mkdir -p /u02/cold_bkp/
+chown -R oracle:oinstall /u02
+chmod -R 775 /u02
+
+$ cd /u01/app/oracle/oradata/PROD/
+```
+  * Copy all important files
+```
+cp *.dbf /u02/cold_bkp/
+cp *.log /u02/cold_bkp/
+cp control01.ctl /u02/cold_bkp/
+
+($ cd /u01/app/oracle/fast_recovery_area/PROD/)
+cp control02.ctl /u02/cold_bkp/
+
+($ cd /u02)
+cp control03.ctl /u02/cold_bkp/
+
+($ cd $ORACLE_HOME/dbs)
+cp spfileprod.ora /u02/cold_bkp/
+```
+  * start database again:
+```
+STARTUP;
+```
+<img width="757" height="437" alt="Screenshot 2025-12-11 at 8 32 40 PM" src="https://github.com/user-attachments/assets/9bae091f-1391-4a40-b980-359b431ebd7b" />
+
+3. How to configure retention policy to redundancy 2? 
+  * Startup DB and go to rman target /
+```
+rman> CONFIGURE RETENTION POLICY TO REDUNDANCY 2;
+rman> show all;
+```
+<img width="1390" height="534" alt="Screenshot 2025-12-11 at 10 25 04 PM" src="https://github.com/user-attachments/assets/c13606b9-5f4c-43f8-bd8d-78caedde731c" />
+
+4. How to configure controfile autobackup ON? 
+  * If its set to off then we can turn it on by:
+```
+CONFIGURE CONTROLFILE AUTOBACKUP ON;
+Show all;
+```
+<img width="1192" height="535" alt="Screenshot 2025-12-11 at 10 29 04 PM" src="https://github.com/user-attachments/assets/5cd828cb-9f56-475f-80ee-61472cbbb407" />
+
+5. How to delete Obsolete and Expired backup via rman?
+
+6. How to take Incremental 1 level (Cumulative and Differential) and 0 Level Incremental backup?
+  * 1st Level 0 Incremental Backup
+```
+rman> Backup Incremental level 0 database;
+```
+<img width="1429" height="576" alt="Screenshot 2025-12-11 at 10 41 43 PM" src="https://github.com/user-attachments/assets/01302315-16cc-463b-a429-da9b4d46c3a1" />
+
+  * 2nd Level 1 Differential Incremental Backup
+```
+rman> Backup Incremental Level 1 database;
+```
+<img width="1426" height="560" alt="Screenshot 2025-12-11 at 10 44 07 PM" src="https://github.com/user-attachments/assets/efc04eb8-1217-4cd9-b0eb-85e6e5875150" />
+  
+  * 3rd Level 1 Cumulative Incremental Backup
+```
+rman> Backup Incremental Level 1 Cumulative Database;
+```
+<img width="1427" height="557" alt="Screenshot 2025-12-11 at 10 46 59 PM" src="https://github.com/user-attachments/assets/c642c4ad-464d-4ceb-bb21-f59f86b1805e" />
+
+7. How to configure RMAN Default channels?
+
+8. How to take Compressed Rman backups in RMAN?
+
+9. Command to check backup status, its completion and running status?
+
+10. How to delete Archivelog keeping 2 days logs?
+
+11. How to kill/disconnect RMAN backup session?
+
+12. How to backup controlfile to trace?
+
+
