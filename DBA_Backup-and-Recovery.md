@@ -1258,3 +1258,78 @@ SELECT owner,
        directory_path
 FROM dba_directories;
 ```
+
+## Backup & Recovery – Day 9
+### Logical Restore using Data Pump (IMPDP)
+IMPDP (Import Data Pump) is used to restore logical backups created using EXPDP.
+It restores schemas, tables, tablespaces, metadata, and data using .dmp files.
+
+Logical restore does not use media recovery or archived logs.
+
+### Scenario: Restore Full Database Dump on Another Server
+**Server-1 (Source Server)**
+
+* IP: 192.168.1.20
+* Database: ORCL
+* Backup taken using:
+```
+expdp system/oracle directory=sha dumpfile=full_orcl.dmp full=y
+```
+  > Dump file transferred to Server-2 using SCP or any file transfer method.
+
+**Server-2 (Target Server)**
+
+  * Step 1: OS & Oracle Software
+
+* Linux OS installed
+* Oracle 19c software installed
+* Create Database (ORCL)
+
+  * Step 2: Create OS Directory for Import
+```
+mkdir -p /u02/impdp
+chown -R oracle:oinstall /u02
+chmod -R 775 /u02
+```
+  * Step 3: Create Logical Directory in Database
+```
+CREATE DIRECTORY sha AS '/u02/impdp';
+GRANT READ, WRITE ON DIRECTORY sha TO system;
+```
+> Logical directory maps the database to the physical OS path.
+
+  * Step 4: Copy Dump File to Target Server
+
+  Dump file location:
+```
+/u02/impdp/full_orcl.dmp
+```
+  * Step 5: Run Import (IMPDP)
+```
+impdp system/oracle directory=sha dumpfile=full_orcl.dmp logfile=full_orcl_imp.log
+```
+* logfile is optional but recommended
+* IMPDP restores objects into existing database
+
+### Object Validation Check (Before & After Import)
+  * Before Import
+```
+SELECT COUNT(*) FROM dba_objects;
+SELECT COUNT(*) FROM dba_objects WHERE status = 'VALID';
+SELECT COUNT(*) FROM dba_objects WHERE status = 'INVALID';
+```
+  * After Import
+
+Run the same queries again to confirm:
+* Objects are created
+* Invalid objects (if any) can be recompiled
+
+### Remap Schema
+Used when restoring schema under a different username.
+
+  * Example:
+```
+impdp system/oracle directory=sha dumpfile=scott.dmp remap_schema=scott:daniel logfile=remap.log
+```
+  * Objects of SCOTT will be created under user DANIEL
+  * Target user must exist before import
