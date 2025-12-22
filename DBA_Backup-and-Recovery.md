@@ -1333,3 +1333,130 @@ impdp system/oracle directory=sha dumpfile=scott.dmp remap_schema=scott:daniel l
 ```
   * Objects of SCOTT will be created under user DANIEL
   * Target user must exist before import
+
+## Backup & Recovery – Day 10
+**Server 1 (Source)**
+
+* IP: 192.168.1.10
+* Database: PROD
+* Logical backup taken using EXPDP (Full Database)
+
+**Server 2 (Target)**
+
+* IP: 192.168.1.20
+* Oracle 19c installed
+* New database created: PROD
+* Backup restored using IMPDP
+
+### Part 1: Source Server – Logical Backup (EXPDP)
+
+1. Take Full Logical Backup
+```
+expdp system/oracle directory=sha dumpfile=full_prod.dmp full=y logfile=full_prod.log
+```
+2. Record Object Status (Before Transfer)
+```
+SELECT COUNT(*) FROM dba_objects;
+SELECT COUNT(*) FROM dba_objects WHERE status='VALID';
+SELECT COUNT(*) FROM dba_objects WHERE status='INVALID';
+```
+3. Transfer Dump File to Server 2
+
+Backup can be transferred using:
+  * scp
+  * shared folder
+  * pen drive
+  * mail
+
+  * Example:
+```
+scp full_prod.dmp oracle@192.168.1.20:/u02/impdp
+```
+
+### Part 2: Target Server – Environment Preparation
+1. Install Oracle 19c Software
+* OS Linux installed
+* Oracle binaries installed
+* Environment verified
+
+2. Create Database
+```
+startup
+-- database PROD created using DBCA or manual method
+```
+
+3. Create Physical Directory
+```
+mkdir -p /u02/impdp
+chown -R oracle:oinstall /u02
+chmod -R 775 /u02
+```
+4. Create Logical Directory
+```
+CREATE DIRECTORY sha AS '/u02/impdp';
+GRANT READ, WRITE ON DIRECTORY sha TO system;
+```
+
+### Part 3: Logical Restore (IMPDP)
+1. Full Database Import
+```
+impdp system/oracle
+directory=sha
+dumpfile=full_prod.dmp
+logfile=full_prod.log
+```
+2. Validate Object Status (After Import)
+```
+SELECT COUNT(*) FROM dba_objects;
+SELECT COUNT(*) FROM dba_objects WHERE status='VALID';
+SELECT COUNT(*) FROM dba_objects WHERE status='INVALID';
+```
+### Important Concept: Tablespaces & Datafiles (11g vs 19c)
+In EXPDP/IMPDP, Oracle does not backup datafiles
+* It backs up metadata + data (logical)
+* On target server:
+  * Default tablespaces (SYSTEM, SYSAUX, UNDO, USERS) already exist
+  * Additional tablespaces (example: nikita, aishi, abhishek) are created automatically during import
+ * IMPDP reads the dump file and recreates objects logically
+
+### Part 4: Schema Level Restore with Remap
+**Scenario**
+* Source DB has user SCOTT
+* Target DB should restore SCOTT data into user AISHI
+
+1. Schema Backup (Source)
+```
+expdp system/oracle
+directory=sha
+dumpfile=scott.dmp 
+schemas=scott 
+logfile=scott.log
+```
+2. Schema Restore with Remap (Target)
+```
+impdp system/oracle 
+directory=sha 
+dumpfile=scott.dmp 
+remap_schema=scott:aishi 
+logfile=scott_imp.log
+```
+  * Table Remap
+```
+impdp system/oracle 
+directory=sha 
+dumpfile=scott.dmp 
+remap_table=scott.emp:emp_new
+```
+### Part 5: Invalid Objects Handling
+After import, some objects may be INVALID.
+
+**Recompile All Invalid Objects**
+```
+@?/rdbms/admin/utlrp.sql
+```
+**Verify**
+```
+SELECT owner, object_name, status
+FROM dba_objects
+WHERE status='INVALID';
+```
