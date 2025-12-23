@@ -345,3 +345,60 @@ sqlplus -v
 SQL*Plus: Release 19.0.0.0.0 - Production
 ```
 > Oracle 19c software installation is now complete.
+
+### 4. Create an Oracle Database
+
+1. Login as oracle
+```
+whoami
+```
+2. Environment must be correct
+```
+echo $ORACLE_BASE
+echo $ORACLE_HOME
+which sqlplus
+```
+> Expected:
+> * ORACLE_BASE → /u01/app/oracle
+> * ORACLE_HOME → /u01/app/oracle/product/19.0.0/dbhome_1
+> * sqlplus path → inside $ORACLE_HOME/bin
+
+3. Start DBCA
+```
+dbca
+```
+> GUI should open.
+
+4. Select Create Database Option, and click Next.
+5. Select Advanced Configuration Option, and click Next.
+6. Continue with Next Option
+7. Select and type your Global Database name and SID: mine was ORCL, and uncheck container DB.
+8. On storage option, check second option then click on next.
+9. Enable FRA & Archive log Destination by checking dialogue Box
+10. If we want to create listener then feed entry else Ignore.
+11. Skip the vault option.
+12. Check the sample schema option
+13. We can skip management options so click next.
+14. Specify DB Superuser Credential
+15. Click on yes and proceed
+16. Click on Create Database Option and continue and then Finish and now close. 
+
+17. After DBCA Success:
+
+  a. Verify database status
+```
+. oraenv
+ORACLE_SID=orcl
+sqlplus / as sysdba
+```
+```
+select name, open_mode from v$database;
+```
+  b. Check ARCHIVELOG mode
+```
+archive log list;
+```
+  c. Check datafiles
+```
+select name from v$datafile;
+```
