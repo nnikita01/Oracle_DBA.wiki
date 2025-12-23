@@ -140,63 +140,208 @@ click on ‘LICENSE INFORMATION’
 
 ### 3. Install Oracle database 19C for ARM
 
-After the complete installation of OEL (Oracle Enterprise Linux) 7.9
+After the complete installation of OEL (Oracle Enterprise Linux) 8.9
 
 Download Oracle 19c software (ARM64 zip) from here (https://drive.google.com/file/d/1tWn3GKdC0VRa46518sfgqOCw4KKiNqgd/view?ts=68c5387e),
 or 
 
 Direct download inside VM (Firefox) and Confirm download with `ls -l ~/Downloads/LINUX*`
 
-* Enable the wired for internet connectivity, click on 'connect' then go to wired settings and click on the little setting icon there (next to the connected radio button thats turned on) and check the 'connect automatically' box and apply the changes.
+**Step 1: Download Oracle 19c ARM64 Software Inside the VM**
 
-<img width="1440" height="900" alt="Screenshot 2025-09-18 at 8 16 18 PM" src="https://github.com/user-attachments/assets/1aef470a-8a29-48cd-9f64-98606578174f" />
+Oracle 19c ARM64 software was downloaded directly inside the Oracle Linux VM to avoid permission and copy issues.
+* **Verify Internet Connectivity**
+```
+ping google.com
+```
+* **Download Using Firefox (Inside VM)**
 
-<img width="1440" height="900" alt="Screenshot 2025-09-18 at 8 20 56 PM" src="https://github.com/user-attachments/assets/d6fcf9cb-0481-4296-9718-ae5dabdbffc3" />
+`LINUX.ARM64_1919000_db_home.zip`
 
-* Login as root  
-* Now check the connection by using ‘ping google.com’
+* **Confirm Download**
+```
+ls -l ~/Downloads/LINUX*
+```
+> -rw-rw-r--. 1 nikita nikita 2415583176 Dec 23 13:38 /home/nikita/Downloads/LINUX.ARM64_1919000_db_home.zip
 
-<img width="1440" height="900" alt="Screenshot 2025-09-18 at 8 22 52 PM" src="https://github.com/user-attachments/assets/6e5077e1-6691-4d0c-80f8-3da4c182d2df" />
+**Step 2: Switch to Root and Prepare Oracle Directories**
 
-* Now I am logged in as root and connected to the internet, i need to do the next required steps: 
+* **Become Root**
+```
+su -
+```
+* **Create Oracle Base Directories**
+```
+mkdir -p /u01/app/oracle/product/19.0.0/dbhome_1
+```
+* **Move the ZIP File to Oracle Home**
+```
+mv /home/nikita/Downloads/LINUX.ARM64_1919000_db_home.zip \
+/u01/app/oracle/product/19.0.0/dbhome_1/
+```
+* **Set Ownership**
+```
+chown -R oracle:oinstall /u01
+```
+**Step 3: Install OS Prerequisites (As Root)**
 
-* Open the link given below and find the command as shown below
-https://oracle-base.com/articles/19c/oracle-db-19c-installation-on-oracle-linux-8
+Oracle recommends installing preinstall packages instead of manual dependency handling.
 
-* Post-install Linux Automatic Setup:
-  * Update packages: `dnf -y update`
-  * Install required dependencies: `dnf -y install oracle-database-preinstall-19c.aarch64`
-                                   `dnf -y install xterm.aarch64 tigervnc-server.aarch64`
+* **Update System**
+```
+dnf -y update
+```
+* **Install Oracle Preinstall Package**
+```
+dnf -y install oracle-database-preinstall-19c.aarch64
+```
+> This automatically:
+> * Creates oracle user (if not present)
+> * Sets kernel parameters
+> * Configures limits
+> * Installs required RPMs
 
-<img width="626" height="150" alt="Screenshot 2025-09-18 at 10 50 32 PM" src="https://github.com/user-attachments/assets/f9a4738c-c66f-44d8-bdcf-d15ff29a3f40" />
+* **Install GUI & X11 Utilities**
+```
+dnf -y install xterm tigervnc-server
+```
+**Step 4: Verify Memory and Swap**
+```
+free -h
+```
+> Ensure swap exists (Oracle installer requires swap).
 
-_* Additional Setup:_
-   * Set the password for the “oracle” user .
-   * Set secure Linux to “permissive” by editing the "/etc/selinux/config " file, making sure the SELINUX flag is set as follows.
+**Step 5: Switch to Oracle User and Configure Environment**
+```
+su - oracle
+```
+* **Edit .bash_profile**
+```
+vi ~/.bash_profile
+```
+  * Add:
+```
+export ORACLE_BASE=/u01/app/oracle
+export ORACLE_HOME=/u01/app/oracle/product/19.0.0/dbhome_1
+export PATH=$ORACLE_HOME/bin:$PATH
+```
+  * Apply changes:
+```
+source ~/.bash_profile
+```
+  * Verify:
+```
+echo $ORACLE_BASE
+echo $ORACLE_HOME
+which sqlplus
+```
 
-<img width="1172" height="571" alt="Screenshot 2025-09-18 at 10 46 49 PM" src="https://github.com/user-attachments/assets/6dc4a641-6284-4758-be1c-8f4a0dbf897e" />
- 
-<img width="1440" height="900" alt="Screenshot 2025-09-18 at 10 44 43 PM" src="https://github.com/user-attachments/assets/da74f66a-c8cd-4716-a43b-b03f33efc4ee" />
+**Step 6: Configure X11 Display**
 
-   * If you have the Linux firewall enabled, you will need to disable or configure it, . To disable it, do the following.
+Oracle installer requires GUI access.
 
-   * Create the directories in which the Oracle software will be installed.
+* **From Normal Linux User (nikita)**
+```
+export DISPLAY=:0
+xhost +SI:localuser:oracle
+```
+> This allows the oracle user to access the X display.
 
-<img width="990" height="673" alt="Screenshot 2025-09-18 at 10 56 45 PM" src="https://github.com/user-attachments/assets/62e70c00-6b2a-4e6a-b9b6-11566fc777e4" />
+* **Switch Back to Oracle User**
+```
+su - oracle
+export DISPLAY=:0
+```
+  * Verify DISPLAY:
+```
+echo $DISPLAY
+```
 
-   * Move the zip file into Oracle’s home area (as root):
-   * Switch to oracle user (root → oracle)
-   * change your directory to Oracle Home ( /u01/app/oracle/product/19.0.0/dbhome_1 )
-   * Unzip Oracle software (as oracle) : `unzip /u01/app/oracle/LINUX.ARM64_1919000_db_home.zip`
+**Step 7: Extract Oracle Software**
+```
+cd $ORACLE_HOME
+unzip LINUX.ARM64_1919000_db_home.zip
+```
+* **Additional Steps**
 
-<img width="1166" height="335" alt="Screenshot 2025-09-18 at 11 20 20 PM" src="https://github.com/user-attachments/assets/92a6f269-f884-4968-9ff1-689ed6672df1" />
+  * Edit the SELinux config file:
+```
+vi /etc/selinux/config
+```
+  * Change:
+```
+SELINUX=enforcing
+```
+  * to:
+```
+SELINUX=permissive
+```
+`:wq`
 
-   * Verify unzip: `ls`
+  * **Stop firewall immediately**
+```
+systemctl stop firewalld
+```
+  * **Disable firewall permanently**
+```
+systemctl disable firewalld
+```
 
-<img width="1440" height="900" alt="Screenshot 2025-09-18 at 11 23 04 PM" src="https://github.com/user-attachments/assets/f6a6f42f-b8cf-45a8-807b-6a15f19e8a67" />
+**Step 8: Run Oracle Installer**
+```
+cd $ORACLE_HOME
+./runInstaller
+```
+> The Oracle Universal Installer (OUI) launches successfully.
 
-   * set Oracle environment
+**Step 9: Installer Selections (GUI)**
 
-<img width="1100" height="142" alt="Screenshot 2025-09-18 at 11 29 13 PM" src="https://github.com/user-attachments/assets/20e072fc-5d01-4dcc-b670-626a4a619708" />
+During the installation wizard:
+  * Select on: ‘Setup software only’. Click Next
+  * Select “Single instance database installation” option and click Next.
+  * Select ‘Enterprise Edition’ & Click on Next.
+  * Click on Next.
+  * Click on Next again.
+  * Click on Next again.
+  * Check ‘Automatically run configuration scripts’ and provide the password for ‘root’ user .Click Next.
+  * Check IGNORE ALL & Click on Next.
+  * Click on ‘Yes’
+  * Click INSTALL.
+  * Now the following screen will appear & it will take time to install the software.
 
+<img width="589" height="451" alt="Screenshot 2025-12-23 at 5 17 48 PM" src="https://github.com/user-attachments/assets/47326047-c354-4921-a451-889eb93d01f3" />
 
+  * Click on ‘Yes’. 
+
+<img width="588" height="407" alt="Screenshot 2025-12-23 at 5 18 30 PM" src="https://github.com/user-attachments/assets/67dde50e-e590-49be-aa1d-596a4af31714" />
+
+  * Now select ‘CLOSE’. 
+
+**Step 10: Execute Root Scripts**
+When prompted by the installer:
+
+* **Open a New Terminal as Root**
+```
+su -
+```
+* **Run the scripts exactly as shown by the installer, for example:**
+```
+/u01/app/oraInventory/orainstRoot.sh
+/u01/app/oracle/product/19.0.0/dbhome_1/root.sh
+```
+> Wait for successful completion.
+
+**Step 11: Finish Installation**
+
+> After root scripts complete, return to installer window and click Finish.
+
+* **Installation Verification**
+```
+su - oracle
+sqlplus -v
+```
+* **output:**
+```
+SQL*Plus: Release 19.0.0.0.0 - Production
+```
+> Oracle 19c software installation is now complete.
