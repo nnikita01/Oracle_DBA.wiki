@@ -181,3 +181,206 @@ tnsping orcl_primary
 ```
 orcl:/u01/app/oracle/product/19.0.0/dbhome_1:N
 ```
+
+## D3. Physical Standby | Parameter set for Dataguard
+### 1. Environment Overview
+
+**Virtual Machines**
+
+  * Primary Role → orcl_primary → 192.168.64.10
+  * Standby Role → orcl_standby → 192.168.64.11
+
+### 2. Listener Configuration (Both VMs)
+
+**Primary – listener.ora**
+```
+LISTENER =
+ (DESCRIPTION =
+  (ADDRESS = (PROTOCOL = TCP)(HOST = 192.168.64.10)(PORT = 1521))
+ )
+
+SID_LIST_LISTENER =
+ (SID_LIST =
+  (SID_DESC =
+   (GLOBAL_DBNAME = orcl)
+   (ORACLE_HOME = /u01/app/oracle/product/19.0.0/dbhome_1)
+   (SID_NAME = orcl)
+  )
+ )
+```
+**Standby – listener.ora**
+```
+LISTENER =
+ (DESCRIPTION =
+  (ADDRESS = (PROTOCOL = TCP)(HOST = 192.168.64.11)(PORT = 1521))
+ )
+
+SID_LIST_LISTENER =
+ (SID_LIST =
+  (SID_DESC =
+   (GLOBAL_DBNAME = orcls)
+   (ORACLE_HOME = /u01/app/oracle/product/19.0.0/dbhome_1)
+   (SID_NAME = orcls)
+  )
+ )
+```
+**Listener Commands**
+```
+lsnrctl reload listener
+lsnrctl stop listener
+lsnrctl start listener
+```
+### 3. TNS Configuration (Both VMs)
+
+**tnsnames.ora**
+```
+ORCL_PRIMARY =
+ (DESCRIPTION =
+  (ADDRESS = (PROTOCOL = TCP)(HOST = 192.168.64.10)(PORT = 1521))
+  (CONNECT_DATA = (SERVICE_NAME = orcl))
+ )
+
+ORCL_STANDBY =
+ (DESCRIPTION =
+  (ADDRESS = (PROTOCOL = TCP)(HOST = 192.168.64.11)(PORT = 1521))
+  (CONNECT_DATA = (SERVICE_NAME = orcls))
+ )
+```
+**Validation**
+```
+tnsping orcl_primary
+tnsping orcl_standby
+```
+### 4. Primary Database Preparation
+
+**Start DB**
+```
+sqlplus / as sysdba
+startup;
+```
+**Enable Archive Log**
+```
+archive log list;
+```
+**FRA Configuration** (if rman backup giving space error)
+```
+show parameter reco;
+alter system set db_recovery_file_dest_size=10G;
+```
+**RMAN Backup (MANDATORY)**
+```
+rman target /
+backup database plus archivelog;
+```
+
+### 5. Standby OS Preparation
+```
+mkdir -p /u01/app/oracle/admin/orcl/adump
+mkdir -p /u01/app/oracle/oradata/ORCL
+mkdir -p /u01/app/oracle/fast_recovery_area/ORCLS
+```
+### 6. Password File Handling
+**On Primary**
+```
+cd $ORACLE_HOME/dbs
+rm orapworcl 
+orapwd file=orapworcl password=oracle entries=5
+```
+```
+(sql)
+sqlplus / as sysdba
+alter user sys identified by oracle;
+```
+**Copy to Standby**
+```
+scp orapworcl oracle@192.168.64.11:/u01/app/oracle/product/19.0.0/dbhome_1/dbs/
+```
+### 7. Standby Initialization File
+
+**vi initorcls.ora**
+```
+*.db_name='orcl'
+```
+**vi /etc/oratab**
+```
+orcls:/u01/app/oracle/product/19.0.0/dbhome_1:N
+```
+**Set ORACLE_SID**
+```
+. oraenv
+ORACLE_SID=orcls
+```
+**Start Standby**
+```
+sqlplus / as sysdba
+startup nomount;
+```
+
+### 8. RMAN Active Duplicate (RUN FROM STANDBY VM)
+
+**RMAN Connection**
+```
+rman target sys/oracle@orcl_primary auxiliary sys/oracle@orcl_standby
+```
+**RMAN Duplicate Script**
+```
+run {
+DUPLICATE TARGET DATABASE FOR STANDBY FROM ACTIVE DATABASE
+SPFILE
+PARAMETER_VALUE_CONVERT='orcl','orcls'
+SET DB_NAME='orcl'
+SET DB_UNIQUE_NAME='orcls'
+SET STANDBY_FILE_MANAGEMENT='AUTO'
+SET audit_file_dest='/u01/app/oracle/admin/orcl/adump'
+SET db_recovery_file_dest='/u01/app/oracle/fast_recovery_area'
+SET fal_server='orcl'
+SET control_files=
+'/u01/app/oracle/oradata/ORCL/control01.ctl',
+'/u01/app/oracle/fast_recovery_area/ORCLS/control02.ctl'
+NOFILENAMECHECK;
+}
+```
+### 9. Verify Standby Database
+```
+select name, open_mode, database_role, protection_mode from v$database;
+```
+  * Expected:
+`
+ORCL | MOUNTED | PHYSICAL STANDBY | MAXIMUM PERFORMANCE
+`
+### 10. Start Managed Recovery
+```
+recover managed standby database disconnect from session;
+
+recover managed  standby database cancel;
+```
+**Open Read Only**
+```
+alter database open;
+```
+```
+recover managed standby database disconnect from session;
+```
+**Final state:**
+```
+READ ONLY WITH APPLY
+```
+
+### 11. Data Guard Parameters (Primary)
+> These are set AFTER RMAN duplicate succeeds
+```
+alter system set LOG_ARCHIVE_CONFIG='DG_CONFIG=(orcl,orcls)';
+alter system set LOG_ARCHIVE_DEST_2=
+ 'SERVICE=orcls ASYNC NOAFFIRM VALID_FOR=(ONLINE_LOGFILES,PRIMARY_ROLE) DB_UNIQUE_NAME=orcls';
+alter system set log_archive_dest_state_2=ENABLE;
+alter system set LOG_ARCHIVE_MAX_PROCESSES=30;
+alter system set REMOTE_LOGIN_PASSWORDFILE=EXCLUSIVE scope=spfile;
+alter system set FAL_CLIENT=orcl;
+alter system set FAL_SERVER=orcls;
+```
+### 12. Validation Queries
+```
+select max(sequence#) from v$archived_log;
+select * from v$archive_gap;
+select message from v$dataguard_status;
+```
