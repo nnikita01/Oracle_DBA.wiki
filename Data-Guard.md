@@ -182,7 +182,7 @@ tnsping orcl_primary
 orcl:/u01/app/oracle/product/19.0.0/dbhome_1:N
 ```
 
-## D3. Physical Standby | Parameter set for Dataguard
+## D3. Physical Standby | Parameter set for Dataguard | Maximum Performance
 ### 1. Environment Overview
 
 **Virtual Machines**
@@ -383,4 +383,50 @@ alter system set FAL_SERVER=orcls;
 select max(sequence#) from v$archived_log;
 select * from v$archive_gap;
 select message from v$dataguard_status;
+```
+## D5. Maximum Availability | Maximum Protection
+### Maximum Availability
+
+1. Primary vm
+```
+sql> ALTER SYSTEM SET LOG_ARCHIVE_DEST_2='SERVICE=orcls AFFIRM SYNC VALID_FOR=(ONLINE_LOGFILES,PRIMARY_ROLE) DB_UNIQUE_NAME=orcls';
+sql> shut immediate;
+sql> STARTUP MOUNT;
+sql> ALTER DATABASE SET STANDBY DATABASE TO MAXIMIZE AVAILABILITY;
+sql> ALTER DATABASE OPEN;
+sql> SELECT protection_mode FROM v$database;
+sql> select thread#,max(sequence#) from v$archived_log group by thread#;
+```
+2. Standby vm
+```
+sql> ALTER SYSTEM SET LOG_ARCHIVE_DEST_2=' ';
+sql> shut immediate;
+sql> STARTUP MOUNT;
+sql> ALTER DATABASE SET STANDBY DATABASE TO MAXIMIZE AVAILABILITY;
+sql> ALTER DATABASE OPEN;
+sql> SELECT protection_mode FROM v$database;
+sql> recover managed  standby database disconnect from session;
+sql> select thread#,max(sequence#) from v$archived_log group by thread#;
+```
+### Maximum Protection
+1. Primary vm
+```
+sql> ALTER SYSTEM SET LOG_ARCHIVE_DEST_2='SERVICE=orcls AFFIRM SYNC VALID_FOR=(ONLINE_LOGFILES,PRIMARY_ROLE) DB_UNIQUE_NAME=orcls';
+sql> shut immediate;
+sql> startup mount;
+sql> ALTER DATABASE SET STANDBY DATABASE TO MAXIMIZE PROTECTION;
+sql> ALTER DATABASE OPEN;
+sql> select name, open_mode, database_role, protection_mode from v$database;
+sql> select thread#,max(sequence#) from v$archived_log group by thread#;
+```
+2. Standby vm
+```
+sql> ALTER SYSTEM SET LOG_ARCHIVE_DEST_2=' ';
+sql> shut immediate;
+sql> startup mount;
+sql> ALTER DATABASE SET STANDBY DATABASE TO MAXIMIZE PROTECTION;
+sql> ALTER DATABASE OPEN;
+sql> select name, open_mode, database_role, protection_mode from v$database;
+sql> recover managed  standby database disconnect from session;
+sql> select thread#,max(sequence#) from v$archived_log group by thread#;
 ```
