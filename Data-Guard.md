@@ -430,3 +430,152 @@ sql> select name, open_mode, database_role, protection_mode from v$database;
 sql> recover managed  standby database disconnect from session;
 sql> select thread#,max(sequence#) from v$archived_log group by thread#;
 ```
+## D6. DGMGRL | Intro of Switchover & Failover
+**IMPORTANT CONTEXT** 
+
+During initial setup, **persistent TNS resolution errors (ORA-12154)** caused confusion while using aliases:
+
+- `orcl_primary`
+- `orcl_standby`
+
+To eliminate ambiguity and simplify Data Guard + Broker behavior, I **standardized aliases on BOTH VMs**:
+
+- **Primary DB alias** → **orcl**
+- **Standby DB alias** → **orcls**
+
+This change was done in **tnsnames.ora** **on BOTH VMs** *before proceeding further*.
+
+> ⚠️ RMAN duplicate was already completed earlier; changing aliases did NOT break RMAN.
+> 
+1. **Primary Role**
+
+Host: 192.168.64.10
+
+DB_NAME: orcl 
+
+DB_UNIQUE_NAME: orcl 
+
+ORACLE_SID: orcl
+
+2. **Standby Role**
+
+Host: 192.168.64.11
+
+DB_NAME: orcl 
+
+DB_UNIQUE_NAME: orcls
+
+ORACLE_SID: orcls
+
+**TNS Configuration**
+
+  * Primary & Standby – tnsnames.ora
+```
+orcl =
+  (DESCRIPTION =
+    (ADDRESS = (PROTOCOL = TCP)(HOST = 192.168.64.10)(PORT = 1521))
+    (CONNECT_DATA = (SERVICE_NAME = orcl))
+  )
+
+orcls =
+  (DESCRIPTION =
+    (ADDRESS = (PROTOCOL = TCP)(HOST = 192.168.64.11)(PORT = 1521))
+    (CONNECT_DATA = (SERVICE_NAME = orcls))
+  )
+```
+  * Verification
+```
+tnsping orcl
+tnsping orcls
+```
+### Startup
+**On BOTH VMs**
+```
+. oraenv
+lsnrctl start listener
+tnsping orcl
+tnsping orcls
+```
+**Database Startup**
+  * Bring the protection_mode to Maximum Performance before opening the database in both vms 
+```
+startup mount;
+alter ALTER SYSTEM SET LOG_ARCHIVE_DEST_2='SERVICE=orcls NOAFFIRM ASYNC VALID_FOR=(ONLINE_LOGFILES,PRIMARY_ROLE) DB_UNIQUE_NAME=orcls';
+alter database set standby database to maximize performance;
+alter database open;
+select max(sequence#) from v$archived_log;
+select open_mode, database_role, protection_mode from v$database;
+```
+  * Current status
+> * Primary in Read, Write. Protection mode is Maximum Performance.
+> * Standby in Read only mode. Protection mode is Maximum Performance. 
+
+### Set Parameters
+**In Primary and In Standby**
+```
+alter system set LOG_ARCHIVE_DEST_2='';
+show parameter DG_BROKER_START;
+alter system set dg_broker_start=true;
+show parameter DG_BROKER_START;
+```
+**In primary**
+
+  * Go to OS level
+```
+$ vi /u01/app/oracle/product/19.0.0/dbhome_1/network/admin/listener.ora
+
+(Change the Global DB Name from orcl to **orcl_DGMGRL**)
+$ lsnrctl reload listener
+$ lsnrctl service listener
+```
+  * In sql prompt
+```
+SQL> alter system set local_listener='(ADDRESS=(PROTOCOL=TCP)(HOST=192.168.64.10)(PORT=1521))' SCOPE=BOTH;
+```
+**In standby**
+
+  * Go to OS level
+```
+$ vi /u01/app/oracle/product/19.0.0/dbhome_1/network/admin/listener.ora
+
+(Change the Global DB Name from orcls to **orcls_DGMGRL**)
+$ lsnrctl reload listener
+$ lsnrctl service listener
+```
+  * In sql prompt
+```
+SQL> alter system set local_listener='(ADDRESS=(PROTOCOL=TCP)(HOST=192.168.64.11)(PORT=1521))' SCOPE=BOTH;
+```
+### DGMGRL Configuration
+**From PRIMARY**
+```
+$ dgmgrl sys/oracle@orcl
+_dgmgrl>_ create configuration orcl as primary database is orcl connect identifier is orcl;
+_dgmgrl>_ add database orcls as connect identifier is orcls maintained as physical;
+```
+```
+_dgmgrl>_ show configuration;
+_dgmgrl>_ enable configuration;
+_dgmgrl>_ show configuration;
+```
+> Configuration Status: SUCCESS
+
+**From Standby**
+```
+$ dgmgrl sys/oracle@orcls
+```
+  * Verification
+```
+_dgmgrl>_ show configuration;
+_dgmgrl>_ enable configuration;
+_dgmgrl>_ show configuration;
+```
+  * Database Status (in both vms)
+```
+_dgmgrl>_ show database orcl;
+_dgmgrl>_ show database orcls;
+```
+### Final Checks (in both vms)
+```
+sql> select max(sequence#) from v$managed_standby;
+```
