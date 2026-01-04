@@ -579,3 +579,65 @@ _dgmgrl>_ show database orcls;
 ```
 sql> select max(sequence#) from v$managed_standby;
 ```
+### Switchover & Failover
+1. **Switchover**
+
+A switchover is a planned and controlled role exchange between a Primary database and a Physical Standby database.
+
+**When do we perform a Switchover?**
+* Planned maintenance (OS / DB patching)
+* Hardware upgrades
+* Power or network work
+* Disaster Recovery (DR) drills and testing
+
+**Real Concept (Important):**
+* Primary database is UP and healthy
+* Standby database is fully synchronized
+* No data loss occurs
+* Roles are exchanged smoothly
+
+**After switchover:**
+* Primary ➜ becomes Standby
+* Standby ➜ becomes Primary
+* Applications are redirected to the new Primary
+
+**Why we test Standby regularly, If the standby has:**
+* Internet issues
+* Power issues
+* Redo apply stopped
+* Disk problems
+
+Then switchover will fail.
+That’s why we always keep standby in APPLY-ON state.
+
+  * Command (Manual Switchover using Data Guard Broker):
+```
+switchover to standby;
+switchover to orcls;
+```
+2. **Failover**
+
+A failover happens during an unexpected disaster when the Primary database is completely down.
+
+**Examples:**
+* Cyclone / earthquake
+* Fire in data center
+* Disk corruption
+* Primary VM destroyed
+
+**Real Concept (Important):**
+* Primary database is not reachable
+* No graceful role change is possible
+* Standby is forcefully promoted to Primary
+* Some data loss may occur
+
+Failover is not planned and usually happens under pressure.
+
+  * Command (Manual Failover using Data Guard Broker):
+```
+failover to standby;
+failover to orcls;
+```
+> After failover:
+> * Old Primary cannot be reused
+> * It must be rebuilt as a new standby
