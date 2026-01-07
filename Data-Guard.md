@@ -641,3 +641,90 @@ failover to orcls;
 > After failover:
 > * Old Primary cannot be reused
 > * It must be rebuilt as a new standby
+
+### Fast-Start Failover (FSFO)
+* Prerequisites (Both DBs)
+```
+ALTER DATABASE FLASHBACK ON;
+```
+> (Standby required recover managed standby database cancel; before this)
+
+* FSFO Properties
+```
+EDIT CONFIGURATION SET PROPERTY FastStartFailoverThreshold = 30;
+EDIT CONFIGURATION SET PROPERTY ObserverReconnect = 60;
+EDIT CONFIGURATION SET PROPERTY FastStartFailoverAutoReinstate = TRUE;
+```
+* ENABLE FSFO
+```
+ENABLE FAST_START FAILOVER;
+```
+* Check FSFO
+```
+SHOW FAST_START FAILOVER;
+```
+* Observer
+```
+START OBSERVER;
+```
+* Verify FSFO Status
+```
+SHOW CONFIGURATION;
+SHOW DATABASE primdb;
+SHOW DATABASE stbydb;
+```
+* FSFO Test – Real Failover
+
+**Action**
+
+Primary DB was shut down.
+
+**Result**
+
+  * Standby (orcls) became NEW PRIMARY
+
+  * Old Primary (orcl) restarted in MOUNT mode
+
+  * Split-brain was prevented
+
+* Auto-Reinstate
+
+After failover, old Primary showed:
+
+`ORA-16661: the standby database needs to be reinstated`
+
+* Fix it
+```
+REINSTATE DATABASE orcl;
+```
+> After reinstate:
+> * Old Primary → Physical Standby
+> * Redo Apply resumed
+
+* Observer Duplicate Error Debug
+
+`ORA-16814: duplicate name specified for observer`
+
+**Cause**
+
+Observer was already running from old terminal.
+
+Fix it:
+```
+STOP OBSERVER;
+START OBSERVER;
+```
+* Final Verified State
+```
+SHOW CONFIGURATION;
+```
+**Roles**
+
+* orcls → PRIMARY (READ WRITE)
+* orcl → PHYSICAL STANDBY (READ ONLY WITH APPLY)
+
+**FSFO**
+
+* Enabled
+* Observer Running
+* Auto-reinstate ON
