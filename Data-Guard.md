@@ -642,7 +642,7 @@ failover to orcls;
 > * Old Primary cannot be reused
 > * It must be rebuilt as a new standby
 
-### Fast-Start Failover (FSFO)
+## D7. Fast-Start Failover (FSFO)
 * Prerequisites (Both DBs)
 ```
 ALTER DATABASE FLASHBACK ON;
