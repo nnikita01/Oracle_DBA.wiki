@@ -270,3 +270,80 @@ shutdown immediate;
 ```
 crsctl stop has
 ```
+## Multitenant Database Creation in ASM
+
+* Launched dbca
+```
+dbca
+```
+* STEP 1- Create a Database
+
+<img width="1440" height="858" alt="Screenshot 2026-02-12 at 9 47 23 AM" src="https://github.com/user-attachments/assets/570ff249-76fb-434a-a300-00a918a750e8" />
+
+* STEP 2- Advanced configuration
+
+<img width="1440" height="870" alt="Screenshot 2026-02-12 at 9 48 06 AM" src="https://github.com/user-attachments/assets/42ad91e7-b638-4015-9544-dbf925a52148" />
+
+* STEP 3- Template_name : General Purpose or Transaction Processing
+
+<img width="1440" height="870" alt="Screenshot 2026-02-12 at 9 48 19 AM" src="https://github.com/user-attachments/assets/bf523a01-0448-4143-9061-f2a41c73ed67" />
+
+* STEP 4- Create as container database
+
+<img width="1440" height="870" alt="Screenshot 2026-02-12 at 9 49 37 AM" src="https://github.com/user-attachments/assets/a2aa0d30-c98d-4c48-84df-88ab1d084735" />
+
+* STEP 5- Datafiles location(browse) and enable OMF 
+
+<img width="1440" height="870" alt="Screenshot 2026-02-12 at 9 50 20 AM" src="https://github.com/user-attachments/assets/c8eaaa28-5d0a-465d-9127-b2efef3de8f1" />
+
+<img width="1440" height="870" alt="Screenshot 2026-02-12 at 9 50 47 AM" src="https://github.com/user-attachments/assets/4d2167d5-722b-413f-ab24-238b0dd392ae" />
+
+* STEP 6- specify fast_recovery_area(browse) and enable archiving
+
+<img width="1440" height="870" alt="Screenshot 2026-02-12 at 9 51 20 AM" src="https://github.com/user-attachments/assets/548ec5b3-5333-4d63-b808-df1017fd53fb" />
+
+<img width="1440" height="870" alt="Screenshot 2026-02-12 at 9 51 29 AM" src="https://github.com/user-attachments/assets/e2459471-e3f6-4b86-85c5-bec5a174804c" />
+
+<img width="1440" height="870" alt="Screenshot 2026-02-12 at 9 51 58 AM" src="https://github.com/user-attachments/assets/a1bc7ae5-4ecd-4cc1-8ee8-1eba82364fe1" />
+
+* STEP 7- Listener selection
+
+<img width="1440" height="870" alt="Screenshot 2026-02-12 at 9 54 58 AM" src="https://github.com/user-attachments/assets/356b61b7-0074-4f90-9d14-d90d04420235" />
+
+* STEP 8- Data Vault config option : Skip
+
+<img width="1440" height="870" alt="Screenshot 2026-02-12 at 9 55 12 AM" src="https://github.com/user-attachments/assets/fc81ec75-617b-4b55-a09a-0585421be899" />
+
+* STEP 9- Configuration options
+
+<img width="1440" height="870" alt="Screenshot 2026-02-12 at 9 55 48 AM" src="https://github.com/user-attachments/assets/cb8ac766-8ad9-42b4-86d7-f519d1677299" />
+
+<img width="1440" height="870" alt="Screenshot 2026-02-12 at 9 55 55 AM" src="https://github.com/user-attachments/assets/3d3d7fbf-4f6b-4d19-9cff-dcd203a630cb" />
+
+* STEP 10- Management options : Skip
+
+<img width="1440" height="870" alt="Screenshot 2026-02-12 at 9 56 17 AM" src="https://github.com/user-attachments/assets/0b01ea91-b97c-4b8d-83da-763d3916f922" />
+
+* STEP 11- User Credentials
+
+<img width="1440" height="870" alt="Screenshot 2026-02-12 at 9 56 42 AM" src="https://github.com/user-attachments/assets/87e8694d-0ec2-4ae9-87cf-d7562e640d9c" />
+
+<img width="1440" height="870" alt="Screenshot 2026-02-12 at 9 56 50 AM" src="https://github.com/user-attachments/assets/cb79dcd9-94a1-4523-b2f2-861db9d6a389" />
+
+* STEP 12- Create a database and click Next 
+
+<img width="1440" height="870" alt="Screenshot 2026-02-12 at 9 57 12 AM" src="https://github.com/user-attachments/assets/8cc5a0c3-1496-4d46-b82f-f1e4baeca155" />
+
+* STEP 13- Summary
+
+<img width="1440" height="870" alt="Screenshot 2026-02-12 at 9 57 57 AM" src="https://github.com/user-attachments/assets/0112a3c3-c339-4cec-a6b0-03e6a33ec3ea" />
+
+* STEP 14- Progress page
+
+<img width="1440" height="870" alt="Screenshot 2026-02-12 at 9 58 58 AM" src="https://github.com/user-attachments/assets/9a9e10d2-b7d5-4988-97db-df63628e4b3f" />
+
+* STEP 15- Finish then click on close 
+
+<img width="1440" height="870" alt="Screenshot 2026-02-12 at 10 06 08 AM" src="https://github.com/user-attachments/assets/a07081d6-fc95-4a73-994b-e13d3f297d36" />
+
+<img width="1437" height="637" alt="Screenshot 2026-02-12 at 10 08 55 AM" src="https://github.com/user-attachments/assets/da0929d2-e8e7-4040-a4b7-31160a945b3c" />
