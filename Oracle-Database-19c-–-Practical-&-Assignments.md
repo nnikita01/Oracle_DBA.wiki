@@ -82,3 +82,87 @@ SQL> select NAME, VALUE, ISSYS_MODIFIABLE from v$parameter where ISSYS_MODIFIABL
 
 8. How to check which parameter files cannot be changed?
 
+### PROCESS & SESSION:
+1. How to check total/active/inactive session?
+
+
+```
+select count(*) as total_sessions from v$session;
+
+select count(*) as active_sessions from v$session where status = 'ACTIVE';
+
+select count(*) as inactive_session from v$session where status = 'INACTIVE';
+
+select status, count(*) as all_sessions from v$session group by status;
+```
+
+<img width="822" height="479" alt="Screenshot 2026-02-14 at 5 46 36 PM" src="https://github.com/user-attachments/assets/922f0624-8341-4c36-807c-1151b458fba0" />
+
+2. How to identify and kill inactive session?
+
+* to identify inactive session
+```
+select SID, SERIAL#, USER, USERNAME, STATUS from v$session where status = 'INACTIVE';
+```
+* to kill an inactive session
+```
+alter system kill session <'SID','SERIAL'>;
+```
+<img width="850" height="135" alt="Screenshot 2026-02-14 at 6 05 11 PM" src="https://github.com/user-attachments/assets/8e0b73f6-06f6-484a-a6c1-9da5c49cf73f" />
+
+3. How to kill multiple inactive session via script?
+4. Commands to check blocking session?
+```
+SQL> select  SID, SERIAL#,BLOCKING_SESSION from v$session where blocking_session is not null;
+
+no rows selected
+
+```
+
+5. How to increase process parameters?
+```
+SQL> show parameter processes;
+
+NAME				     TYPE	 VALUE
+------------------------------------ ----------- ------------------------------
+aq_tm_processes 		     integer	 1
+db_writer_processes		     integer	 1
+gcs_server_processes		     integer	 0
+global_txn_processes		     integer	 1
+job_queue_processes		     integer	 40
+log_archive_max_processes	     integer	 4
+processes			     integer	 300
+SQL> select name, value, issys_modifiable from v$parameter where name = 'processes';
+
+NAME		VALUE		ISSYS_MODIFIABLE
+--------------- --------------- --------------------
+processes	300		FALSE
+
+SQL> alter system set processes=400 scope=spfile;
+
+System altered.
+SQL> shut immediate;
+Database closed.
+Database dismounted.
+ORACLE instance shut down.
+
+SQL> startup;
+ORACLE instance started.
+
+Total System Global Area 1157627144 bytes
+Fixed Size		    8924424 bytes
+Variable Size		  301989888 bytes
+Database Buffers	  838860800 bytes
+Redo Buffers		    7852032 bytes
+Database mounted.
+Database opened.
+SQL> select name, value, issys_modifiable from v$parameter where name = 'processes';
+
+NAME		VALUE		ISSYS_MODIFIABLE
+--------------- --------------- --------------------
+processes	400		FALSE
+
+SQL> 
+
+```
+> To Know If Restart Is Required? If issys_modifiable is False then DB Restart is required. 
