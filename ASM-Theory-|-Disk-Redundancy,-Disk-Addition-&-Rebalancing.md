@@ -149,6 +149,11 @@ Diskgroup stores:
 ### ASM Disk Monitoring
 
 From grid user:
+
+```
+asmcmd lsdg
+```
+or, 
 ```
 SELECT name, state, type,
 ROUND(total_mb/1024,2) AS size_gb,
@@ -160,6 +165,12 @@ FROM v$asm_diskgroup;
 > * Size
 > * Free space
 > * Usage %
+
+> If usage crosses 80–85%:
+> * we must plan disk addition
+> * Or can do cleanup of unnecessary files (like obsolete backup)
+
+<img width="1440" height="369" alt="Screenshot 2026-02-20 at 10 18 34 PM" src="https://github.com/user-attachments/assets/17f0b708-8582-41eb-a554-9538b5729f23" />
 
 ### FRA Monitoring
 
