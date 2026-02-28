@@ -166,3 +166,29 @@ SQL>
 
 ```
 > To Know If Restart Is Required? If issys_modifiable is False then DB Restart is required. 
+
+### ARCHIVELOG:
+1. How to set recovery file destination to '/u01/app/oracle/FRA'
+
+<img width="1440" height="508" alt="Screenshot 2026-02-28 at 11 16 55 PM" src="https://github.com/user-attachments/assets/499c4483-1063-4051-a789-85d15d0775b1" />
+
+2. How to set recovery file destination Size to 8900MB.
+
+<img width="1440" height="382" alt="Screenshot 2026-02-28 at 11 20 20 PM" src="https://github.com/user-attachments/assets/d0f7dbbe-91e0-434a-ab56-f98ea30aa7dd" />
+
+3. How to enable archivelog?
+
+<img width="1440" height="382" alt="Screenshot 2026-02-28 at 11 28 03 PM" src="https://github.com/user-attachments/assets/1414be95-8abe-47ac-9132-ea636222e1b4" />
+
+4. How to disable archivelog?
+
+<img width="1440" height="466" alt="Screenshot 2026-02-28 at 11 35 20 PM" src="https://github.com/user-attachments/assets/3d393c36-ce2b-4d10-a014-2bf6e7b5d679" />
+
+5. How to Check size of archive generation per day ?
+
+6. How to check FRA Usage?
+
+<img width="1440" height="466" alt="Screenshot 2026-03-01 at 12 42 57 AM" src="https://github.com/user-attachments/assets/3840d11c-b89d-4351-a7a5-3a49ce7d60b9" />
+
+
+
