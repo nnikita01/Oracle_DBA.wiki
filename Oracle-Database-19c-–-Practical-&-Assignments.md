@@ -190,5 +190,151 @@ SQL>
 
 <img width="1440" height="466" alt="Screenshot 2026-03-01 at 12 42 57 AM" src="https://github.com/user-attachments/assets/3840d11c-b89d-4351-a7a5-3a49ce7d60b9" />
 
+### DB CREATE/DROP & MULTIPLEXING:
 
+1. Manual Database Creation
 
+> **The lab environment uses ASM (Automatic Storage Management), therefore the manual database creation is performed using ASM diskgroups (+DATA, +FRA) instead of filesystem paths.**
+
+Manual Database Creation Using ASM:
+
+**Database Name: TESTDB**
+
+1. Login to VM as oracle user
+```
+login: oracle
+password: <oracle password>
+```
+2. Go to ORACLE_HOME/dbs directory
+```
+cd $ORACLE_HOME/dbs
+ls -ltr 
+```
+3. Create a new init parameter file
+
+* view sample init.ora file for reference
+```
+cat init.ora
+```
+* Create the initialization file:
+```
+vi initTESTDB.ora
+```
+* We'll add minimal parameters:
+```
+db_name='TESTDB'
+memory_target=800M
+compatible='19.0.0'
+
+db_create_file_dest='+DATA'
+
+db_recovery_file_dest='+FRA'
+db_recovery_file_dest_size=4G
+```
+* Save the file with : `:wq`
+
+* Verify our new init file
+```
+cat initTESTDB.ora
+```
+<img width="1440" height="217" alt="Screenshot 2026-03-07 at 8 58 53 PM" src="https://github.com/user-attachments/assets/71cefca7-df3a-40d6-b9a5-7f13aa79f9a1" />
+
+> Because ASM is used:
+> * no directories need to be created
+> * no file paths required
+
+> ASM automatically creates files.
+
+4. Add SID entry in /etc/oratab
+```
+vi /etc/oratab
+``` 
+* At the bottom, we'll add:
+```
+testdb:/u01/app/oracle/product/19.0.0/dbhome_1:N
+```
+* the Save and exit: `:wq`
+
+<img width="1440" height="832" alt="Screenshot 2026-03-07 at 9 06 03 PM" src="https://github.com/user-attachments/assets/e4ece84e-c358-4607-9914-4740ba942445" />
+
+5. We'll set environment for new database
+
+```
+[oracle@localhost dbs]$ . oraenv
+ORACLE_SID = [prod] ? testdb
+```
+<img width="1440" height="640" alt="Screenshot 2026-03-07 at 9 10 14 PM" src="https://github.com/user-attachments/assets/63f67b4b-1ab8-4475-91f1-32c8592a955a" />
+
+6. Connect to SQLPlus
+```
+sqlplus / as sysdba
+```
+7. Start instance in NOMOUNT
+
+<img width="1440" height="900" alt="Screenshot 2026-03-07 at 9 16 26 PM" src="https://github.com/user-attachments/assets/2cf2a2a8-dae2-45dd-aa64-67479335b9a4" />
+
+8. Prepare CREATE DATABASE script
+
+* Open second terminal and go to same directory:
+```
+cd $ORACLE_HOME/dbs
+```
+* Create script:
+```
+vi createdb_testdb.sql
+```
+<img width="1440" height="878" alt="Screenshot 2026-03-07 at 9 29 16 PM" src="https://github.com/user-attachments/assets/cccee83b-4587-44ab-9260-e8d820d94fe8" />
+
+* Save and exit: `:wq`
+
+9. Change permissions
+```
+chmod 775 createdb_testdb.sql
+```
+<img width="1440" height="55" alt="Screenshot 2026-03-07 at 10 03 12 PM" src="https://github.com/user-attachments/assets/aa3e4017-c3a1-4bba-929c-9508e242ad50" />
+
+10. Run database creation script
+
+* Ensure SQLPlus is still in NOMOUNT:
+```
+@createdb_testdb.sql 
+
+or,
+
+@/u01/app/oracle/product/19.0.0/dbhome_1/dbs/createdb_testdb.sql
+```
+<img width="1440" height="93" alt="Screenshot 2026-03-07 at 9 30 08 PM" src="https://github.com/user-attachments/assets/7a0b1d28-2dfd-411a-8ea8-d8b6283ba1b0" />
+
+11. Open the database
+```
+alter database mount;
+alter database open;
+```
+<img width="1440" height="387" alt="Screenshot 2026-03-07 at 9 31 53 PM" src="https://github.com/user-attachments/assets/019ac77b-bdde-4f94-b2b7-41f18e711f05" />
+
+12. Run dictionary scripts
+
+* Create data dictionary views:
+```
+@?/rdbms/admin/catalog.sql
+```
+<img width="1440" height="828" alt="Screenshot 2026-03-07 at 9 58 10 PM" src="https://github.com/user-attachments/assets/bcd446bb-fef6-4543-8ac3-3d865f83047a" />
+
+* Create PL/SQL packages:
+```
+@?/rdbms/admin/catproc.sql
+```
+<img width="1440" height="804" alt="Screenshot 2026-03-07 at 10 20 27 PM" src="https://github.com/user-attachments/assets/95e66a85-c6db-4838-80bb-bdb1a2c3f569" />
+
+* recompiles all INVALID objects:
+```
+@?/rdbms/admin/utlrp.sql
+```
+<img width="1440" height="774" alt="Screenshot 2026-03-07 at 10 33 42 PM" src="https://github.com/user-attachments/assets/d46510e5-93d4-4b58-87c8-514db999edc7" />
+
+<img width="1440" height="269" alt="Screenshot 2026-03-07 at 10 35 59 PM" src="https://github.com/user-attachments/assets/267e856e-51d6-4b73-a327-a5f1cef460e9" />
+
+> After executing catalog.sql, catproc.sql, and utlrp.sql, four optional feature packages remained invalid (DBMS_DISKGROUP, DBMS_DG, DBMS_SNAPSHOT, DBMS_SUMMARY). These packages belong to optional Oracle components such as ASM management, Data Guard, and materialized view refresh. Since these features are not configured in the lab environment, the packages remain unused and do not affect database functionality.
+
+13. Final Verification
+<img width="1440" height="794" alt="Screenshot 2026-03-07 at 10 44 57 PM" src="https://github.com/user-attachments/assets/4adc7151-2428-44d5-afa9-eb033a503c96" />
