@@ -1,4 +1,4 @@
-### PARAMETER & PASSWORDFILE:
+## PARAMETER & PASSWORDFILE:
 1. Create pfile from spfile to location '/home/oracle/init<sid.ora>'
 ```
 SQL> startup nomount;
@@ -82,7 +82,7 @@ SQL> select NAME, VALUE, ISSYS_MODIFIABLE from v$parameter where ISSYS_MODIFIABL
 
 8. How to check which parameter files cannot be changed?
 
-### PROCESS & SESSION:
+## PROCESS & SESSION:
 1. How to check total/active/inactive session?
 
 
@@ -190,7 +190,7 @@ SQL>
 
 <img width="1440" height="466" alt="Screenshot 2026-03-01 at 12 42 57 AM" src="https://github.com/user-attachments/assets/3840d11c-b89d-4351-a7a5-3a49ce7d60b9" />
 
-### DB CREATE/DROP & MULTIPLEXING:
+## DB CREATE/DROP & MULTIPLEXING:
 
 1. Manual Database Creation
 
@@ -338,3 +338,42 @@ alter database open;
 
 13. Final Verification
 <img width="1440" height="794" alt="Screenshot 2026-03-07 at 10 44 57 PM" src="https://github.com/user-attachments/assets/4adc7151-2428-44d5-afa9-eb033a503c96" />
+
+### Troubleshooting: ORA-00205 Control File Error During Startup
+
+While testing the manually created ASM database TESTDB, the instance started successfully but failed during the MOUNT stage.
+
+**Error Observed**
+
+<img width="1440" height="794" alt="Screenshot 2026-03-09 at 6 44 02 PM" src="https://github.com/user-attachments/assets/7cfbdda4-574d-4af8-a182-3591ee8ff0e9" />
+
+**The alert log showed:**
+
+<img width="1440" height="874" alt="Screenshot 2026-03-09 at 6 46 55 PM" src="https://github.com/user-attachments/assets/b11bc6b5-160d-42bc-88b5-091204963e79" />
+
+* **Root Cause**
+
+The database was created using ASM disk groups, so the control files were actually stored in ASM:
+<img width="1440" height="874" alt="Screenshot 2026-03-09 at 6 52 19 PM" src="https://github.com/user-attachments/assets/493d773f-8da5-47d2-a734-d17b66720f01" />
+
+However, the PFILE (inittestdb.ora) did not contain the control_files parameter. Because of this, Oracle attempted to locate the control file in the default filesystem location:
+`$ORACLE_HOME/dbs/cntrltestdb.dbf`
+
+* **Initial PFILE Configuration**
+```
+db_name='TESTDB'
+memory_target=800M
+compatible='19.0.0'
+
+db_create_file_dest='+DATA'
+
+db_recovery_file_dest='+FRA'
+db_recovery_file_dest_size=4G
+```
+> Notice here the control_files parameter was missing.
+
+* **Fix Implemented**
+<img width="1440" height="874" alt="Screenshot 2026-03-09 at 6 55 25 PM" src="https://github.com/user-attachments/assets/0a71c1ca-86a8-407d-b7bd-d1f855db73f3" />
+
+* **Then after a restart the DB opened easily.**
+<img width="1440" height="703" alt="Screenshot 2026-03-09 at 6 57 47 PM" src="https://github.com/user-attachments/assets/9a60fe29-9a8b-473b-90dc-2435ca8f0b8c" />
