@@ -1,0 +1,168 @@
+## User and Schema
+
+### Create a schema: shaadmin
+
+<img width="1440" height="79" alt="Screenshot 2026-08-14 at 4 24 31 PM" src="https://github.com/user-attachments/assets/228c1813-b484-4ab4-8236-9f5b1d1466eb" />
+
+### Create 4 tables in shaadmin schema 
+
+<img width="1440" height="571" alt="Screenshot 2026-08-14 at 4 27 40 PM" src="https://github.com/user-attachments/assets/54917b73-803e-4b6f-a995-ba00ee2863ce" />
+
+### Create public synonyms for those tables
+
+<img width="1440" height="290" alt="Screenshot 2026-08-14 at 4 28 24 PM" src="https://github.com/user-attachments/assets/6a5498b4-2593-4e03-a047-79f9a9f4c7d6" />
+
+### Create user: shauser and grant select, insert, update, delete on those 4 tables.
+
+<img width="1440" height="170" alt="Screenshot 2026-08-14 at 4 30 15 PM" src="https://github.com/user-attachments/assets/1fd91004-ce25-406d-8cce-0bc3c055a851" />
+<img width="1440" height="224" alt="Screenshot 2026-08-14 at 4 30 37 PM" src="https://github.com/user-attachments/assets/5838a06b-c8d0-40d9-b350-a5d649354e54" />
+
+### Create user: pwcuser and grant select, insert, update on 3 tables using roles. 
+
+<img width="1440" height="175" alt="Screenshot 2026-08-14 at 4 31 43 PM" src="https://github.com/user-attachments/assets/f0c5fac7-b616-478b-9bfb-946077f2bb29" />
+
+<img width="1440" height="226" alt="Screenshot 2026-08-14 at 4 32 03 PM" src="https://github.com/user-attachments/assets/1e973d9e-1fc4-4d63-a166-9d63881b4228" />
+
+<img width="1440" height="126" alt="Screenshot 2026-08-14 at 4 32 31 PM" src="https://github.com/user-attachments/assets/2d802d88-7d55-460a-b0a8-870a57dc3f54" />
+
+
+***
+
+
+## Database Migration & Schema Restoration Report: Oracle 19c Data Pump (impdp)
+
+1. Project Overview & Objective
+
+* Activity: Logical Database Migration using Oracle Data Pump (impdp).
+* Source Artifact: Full database export binary dump file (FULL3.DMP).
+* Target Environment: Oracle Database 19c Enterprise Edition (19.19.0.0.0) on Oracle Linux 8.
+* Storage Layer: Oracle Automatic Storage Management (Oracle ASM) on +DATA.
+* Objective: Restore and validate multi-schema transactional and reference datasets (COAINTGR, COARFRN, COATRXN).
+
+2. Staging and Directory Object Setup
+
+**Step 2.1: Linux OS Directory Creation**
+
+(Create filesystem staging area for dump transfer, and Placed FULL3.DMP inside it)
+```
+mkdir -p /u01/app/oracle/migration_dir
+
+ls -ltrh /u01/app/oracle/migration_dir/
+```
+<img width="1440" height="75" alt="Screenshot 2026-08-17 at 12 47 18 AM" src="https://github.com/user-attachments/assets/633c39ba-e6b2-4e61-a707-4c39b0f4f8dd" />
+
+**Step 2.2: Oracle Database Directory Pointer Creation**
+
+(connect as sysdba)
+```
+CREATE OR REPLACE DIRECTORY MIGRATION_DIR AS '/u01/app/oracle/migration_dir';
+GRANT READ, WRITE ON DIRECTORY MIGRATION_DIR TO SYSTEM;
+```
+<img width="1440" height="395" alt="Screenshot 2026-08-17 at 12 49 08 AM" src="https://github.com/user-attachments/assets/b972ed39-e6cc-4d1f-9331-050ca6b3d9c6" />
+
+3. Execution History, Errors Encountered & Root Cause Analysis
+
+**Attempt 1: Baseline Execution (2,266 Errors)**
+```
+impdp system/oracle DIRECTORY=MIGRATION_DIR DUMPFILE=FULL3.DMP LOGFILE=migration_imp.log
+```
+**Observed Errors:**
+
+> ORA-00959: tablespace 'COAINTGRDATA' does not exist
+
+> ORA-00959: tablespace 'COARFRNDATA' does not exist
+
+> ORA-00959: tablespace 'COATRXNDATA' does not exist
+
+> ORA-01918: user 'COAINTGR' does not exist (Cascaded due to missing default tablespaces)
+
+> ORA-39083: Object type TABLE/INDEX/PACKAGE failed to create
+
+**Root Cause Analysis: The target database lacked the custom application data tablespaces defined in the source system DDL. Without them, user provisioning and subsequent table allocations failed completely.**
+
+<img width="1440" height="866" alt="Screenshot 2026-08-17 at 12 55 35 AM" src="https://github.com/user-attachments/assets/86e242be-3507-4360-b5a4-3dda7b08a9b3" />
+
+**Resolution Phase 1: Data Tablespace Creation**
+
+(Tablespace Creation on ASM Diskgroup)
+```
+CREATE TABLESPACE COAINTGRDATA DATAFILE '+DATA' SIZE 100M AUTOEXTEND ON NEXT 50M MAXSIZE 10G;
+CREATE TABLESPACE COARFRNDATA DATAFILE '+DATA' SIZE 100M AUTOEXTEND ON NEXT 50M MAXSIZE 10G;
+CREATE TABLESPACE COATRXNDATA DATAFILE '+DATA' SIZE 100M AUTOEXTEND ON NEXT 50M MAXSIZE 10G;
+```
+<img width="1440" height="282" alt="Screenshot 2026-08-17 at 1 03 29 AM" src="https://github.com/user-attachments/assets/375d7f65-3b32-4cbd-8899-a18245078494" />
+
+**Attempt 2: Post-Data Tablespace Execution (435 Errors)**
+
+**Observed Errors:**
+
+> ORA-00959: tablespace 'COAINTGRINDX' / 'COARFRNINDX' / 'COATRXNINDX' does not exist
+
+> ORA-01917: user or role 'COA' / 'COAEXTSYS' / 'TSRTEST' does not exist
+
+> ORA-12899: value too large for column MAVPASSWD
+
+**Root Cause Analysis:**
+
+> The schema architecture segregated data and indexes into separate storage tiers (*DATA vs *INDX).
+
+> Object-level grant operations required security roles that did not exist on the target instance.
+
+> Character set differences (WE8MSWIN1252 source to AL32UTF8 target) caused encrypted/multibyte string expansion on MAVPASSWD.
+
+<img width="1440" height="866" alt="Screenshot 2026-08-17 at 1 07 15 AM" src="https://github.com/user-attachments/assets/7ea1d340-4221-4ef3-a1a2-68cb36848aad" />
+
+**Resolution Phase 2: Index Tablespaces & Role Provisioning**
+```
+-- 1. Create Dedicated Index Tablespaces on ASM
+CREATE TABLESPACE COAINTGRINDX DATAFILE '+DATA' SIZE 100M AUTOEXTEND ON NEXT 50M MAXSIZE 10G;
+CREATE TABLESPACE COARFRNINDX DATAFILE '+DATA' SIZE 100M AUTOEXTEND ON NEXT 50M MAXSIZE 10G;
+CREATE TABLESPACE COATRXNINDX DATAFILE '+DATA' SIZE 100M AUTOEXTEND ON NEXT 50M MAXSIZE 10G;
+
+-- 2. Create Placeholder Security Roles
+CREATE ROLE COA;
+CREATE ROLE COAEXTSYS;
+CREATE ROLE TSRTEST;
+```
+<img width="1440" height="477" alt="Screenshot 2026-08-17 at 1 09 45 AM" src="https://github.com/user-attachments/assets/f07135de-3723-41d5-96bf-56aaf7977135" />
+
+4. Final Successful Execution
+
+**Step 4.1: Execution**
+```
+impdp system/oracle DIRECTORY=MIGRATION_DIR DUMPFILE=FULL3.DMP LOGFILE=migration_imp_final.log
+```
+<img width="1440" height="867" alt="Screenshot 2026-08-17 at 1 13 11 AM" src="https://github.com/user-attachments/assets/a39028d9-fdbd-408d-9ff8-ec62d5c3ef57" />
+
+**Step 4.2: Automated Recompilation**
+
+(To resolve standard dependency ordering warnings (ORA-39082), executed Oracle's built-in recompilation utility)
+```
+@?/rdbms/admin/utlrp.sql
+```
+<img width="1440" height="867" alt="Screenshot 2026-08-17 at 1 15 54 AM" src="https://github.com/user-attachments/assets/e5ca2c1a-1b8f-48f5-802c-592f0b9e0816" />
+
+5. Post-Migration Verification & Data Integrity Metrics
+
+**Database Objects Summary**
+```
+SELECT owner, object_type, status, COUNT(*)
+FROM dba_objects
+WHERE owner IN ('COAINTGR', 'COARFRN', 'COATRXN')
+GROUP BY owner, object_type, status
+ORDER BY owner, object_type;
+```
+<img width="1440" height="577" alt="Screenshot 2026-08-17 at 1 17 51 AM" src="https://github.com/user-attachments/assets/e690da51-0205-4340-bd97-117c8d2cbea1" />
+
+**Key Production Table Row Counts**
+```
+SELECT 'CCETTRAINPIPELINE' AS tab, COUNT(*) FROM COATRXN.CCETTRAINPIPELINE
+UNION ALL
+SELECT 'CCETTRAINAUTOMVMT', COUNT(*) FROM COATRXN.CCETTRAINAUTOMVMT
+UNION ALL
+SELECT 'CCEISGPSMVMT', COUNT(*) FROM COAINTGR.CCEISGPSMVMT;
+```
+<img width="1440" height="230" alt="Screenshot 2026-08-17 at 1 19 57 AM" src="https://github.com/user-attachments/assets/48e29077-d221-4316-b28b-502ed69e59d0" />
+
+
+***
