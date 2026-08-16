@@ -28,8 +28,7 @@
 
 ***
 
-
-## Database Migration & Schema Restoration Report: Oracle 19c Data Pump (impdp)
+## COA Application Data Migration & Schema Import Report: Oracle 19c Data Pump (impdp)
 
 1. Project Overview & Objective
 
