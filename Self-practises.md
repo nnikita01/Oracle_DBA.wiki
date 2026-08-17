@@ -165,3 +165,101 @@ SELECT 'CCEISGPSMVMT', COUNT(*) FROM COAINTGR.CCEISGPSMVMT;
 
 
 ***
+## Database Provisioning & Dump File Migration Lab Report
+
+1. Executive Summary
+* **Source Artifact:** Logical binary export dump file (`FULL3.DMP`).
+* **Target Instance:** Brand new standalone database `mig_traindb` (Oracle 19c Enterprise Edition).
+* **Storage Engine:** Oracle Automatic Storage Management (ASM) on `+DATA` / `+FRA`.
+* **Application Dataset:** Indian Railways Control Office Application (COA) comprising `COAINTGR`, `COARFRN`, and `COATRXN` schemas.
+
+2. Target Database Creation (DBCA Silent Mode)
+
+To isolate the application from existing environments, a dedicated database was provisioned via DBCA:
+```
+dbca -silent -createDatabase \
+  -gdbName mig_traindb \
+  -sid mig_traindb \
+  -createAsContainerDatabase false \
+  -templateName General_Purpose.dbc \
+  -emConfiguration NONE \
+  -datafileDestination '+DATA' \
+  -recoveryAreaDestination '+FRA' \
+  -storageType ASM \
+  -diskGroupName '+DATA' \
+  -recoveryGroupName '+FRA' \
+  -characterSet AL32UTF8 \
+  -nationalCharacterSet AL16UTF16 \
+  -totalMemory 800 \
+  -sysPassword oracle \
+  -systemPassword oracle
+```
+<img width="1440" height="770" alt="Screenshot 2026-08-17 at 2 35 58 PM" src="https://github.com/user-attachments/assets/1f99c9fe-742f-45e5-bbd3-7d3a637ffd95" />
+<img width="1440" height="437" alt="Screenshot 2026-08-17 at 2 37 37 PM" src="https://github.com/user-attachments/assets/f1e5ad32-c7f2-43bc-b978-5d787283581b" />
+<img width="1440" height="181" alt="Screenshot 2026-08-17 at 2 38 09 PM" src="https://github.com/user-attachments/assets/f778564b-bf72-445c-8c4f-5b2f52dc65d2" />
+
+3. Dump File Discovery & Metadata Inspection
+
+> a. Oracle Data Pump's `SQLFILE` parameter and stream filtering were used to extract prerequisite DDL:
+```
+impdp system/oracle DIRECTORY=MIGRATION_DIR DUMPFILE=FULL3.DMP SQLFILE=extract_metadata.sql
+```
+<img width="1440" height="662" alt="Screenshot 2026-08-17 at 2 40 42 PM" src="https://github.com/user-attachments/assets/6f0c0b72-ecd1-409b-9e95-41690ce4f2e4" />
+
+> b. Programmatically identify all target tablespaces
+```
+awk -F'"' '/TABLESPACE "/ {print $2}' extract_metadata.sql | sort -u
+```
+<img width="1440" height="185" alt="Screenshot 2026-08-17 at 2 42 10 PM" src="https://github.com/user-attachments/assets/a6dcb6e3-9bb6-42de-a07d-a2383c0f2b0c" />
+
+> Discovered Prerequisites:
+> Tablespaces: `COAINTGRDATA`, `COARFRNDATA`, `COATRXNDATA`, `COAINTGRINDX`, `COARFRNINDX`, `COATRXNINDX`.
+> Roles: `COA`, `COAEXTSYS`, `TSRTEST`.
+
+4. Storage & Security Layer Provisioning
+
+> Executed inside mig_traindb:
+```
+-- ASM Data Tablespaces
+CREATE TABLESPACE COAINTGRDATA DATAFILE '+DATA' SIZE 100M AUTOEXTEND ON NEXT 50M MAXSIZE 10G;
+CREATE TABLESPACE COARFRNDATA DATAFILE '+DATA' SIZE 100M AUTOEXTEND ON NEXT 50M MAXSIZE 10G;
+CREATE TABLESPACE COATRXNDATA DATAFILE '+DATA' SIZE 100M AUTOEXTEND ON NEXT 50M MAXSIZE 10G;
+
+-- ASM Index Tablespaces
+CREATE TABLESPACE COAINTGRINDX DATAFILE '+DATA' SIZE 100M AUTOEXTEND ON NEXT 50M MAXSIZE 10G;
+CREATE TABLESPACE COARFRNINDX DATAFILE '+DATA' SIZE 100M AUTOEXTEND ON NEXT 50M MAXSIZE 10G;
+CREATE TABLESPACE COATRXNINDX DATAFILE '+DATA' SIZE 100M AUTOEXTEND ON NEXT 50M MAXSIZE 10G;
+
+-- Application Roles
+CREATE ROLE COA;
+CREATE ROLE COAEXTSYS;
+CREATE ROLE TSRTEST;
+```
+<img width="1440" height="866" alt="Screenshot 2026-08-17 at 2 47 13 PM" src="https://github.com/user-attachments/assets/65448fcf-856a-4d5d-9271-e87ae521978d" />
+<img width="1440" height="315" alt="Screenshot 2026-08-17 at 2 47 35 PM" src="https://github.com/user-attachments/assets/ebe664cf-f65a-4a56-b47a-854f4dac4258" />
+
+5. Execution & Data Pump Import
+```
+impdp system/oracle DIRECTORY=MIGRATION_DIR DUMPFILE=FULL3.DMP LOGFILE=mig_traindb_imp.log
+```
+<img width="1440" height="859" alt="Screenshot 2026-08-17 at 2 49 00 PM" src="https://github.com/user-attachments/assets/0faffcd7-c727-4da4-9b7f-56379f87c0af" />
+<img width="1440" height="383" alt="Screenshot 2026-08-17 at 2 50 33 PM" src="https://github.com/user-attachments/assets/8527ea64-8ed7-41b9-ac81-ad15fbf0b1f2" />
+
+6. Post-Migration Verification & Health Audit
+```
+ @?/rdbms/admin/utlrp.sql
+```
+> -- Result: ERRORS DURING RECOMPILATION = 0
+<img width="1440" height="542" alt="Screenshot 2026-08-17 at 2 52 25 PM" src="https://github.com/user-attachments/assets/4ba9190f-f69b-4eae-bb09-01281ed4bcce" />
+
+**Schema Object Validation**
+<img width="1440" height="515" alt="Screenshot 2026-08-17 at 2 53 39 PM" src="https://github.com/user-attachments/assets/e2a89ef0-7c80-4d6a-9062-1959ec2fb1bb" />
+
+**Record Volume Verification**
+<img width="1440" height="361" alt="Screenshot 2026-08-17 at 2 54 22 PM" src="https://github.com/user-attachments/assets/61dac8c8-ec14-43d3-8418-8f99a3ae7a89" />
+
+**ASM Storage Consumption**
+<img width="1440" height="361" alt="Screenshot 2026-08-17 at 2 55 04 PM" src="https://github.com/user-attachments/assets/ae68ea35-a433-46e9-84ab-760c0551d079" />
+
+
+***
