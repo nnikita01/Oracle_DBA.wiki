@@ -263,3 +263,34 @@ impdp system/oracle DIRECTORY=MIGRATION_DIR DUMPFILE=FULL3.DMP LOGFILE=mig_train
 
 
 ***
+## Schema Object & Privilege Replication
+
+### 1. **What was the Assignment?**
+
+In our database, we had an existing main schema named `ISM_ADMIN` with several business tables. Multiple users (FIN_APPUSER, HR_REPORTUSER, AUDIT_OPSUSER) had specific object privileges (SELECT, INSERT, UPDATE, DELETE) on those tables.
+
+**The Goal:**
+
+1. Create a new duplicate schema named `SHA_ADMIN` with the exact same table structures.
+
+2. Ensure that all the existing users get the exact same permissions on the new SHA_ADMIN tables that they previously had on ISM_ADMIN.
+
+3. In enterprise environments with dozens of tables and hundreds of users, granting permissions manually is impossible. The requirement was to do this dynamically using SQL script generation.
+
+### a: ISM_ADMIN schema objects with users and their privilege.
+
+<img width="1440" height="630" alt="Screenshot 2026-08-18 at 11 02 18 PM" src="https://github.com/user-attachments/assets/dd7ae3ad-4e0b-4dba-844d-b30ce5a61594" />
+
+### b: Created SHA_ADMIN schema and Cloned Table
+
+<img width="1440" height="220" alt="Screenshot 2026-08-18 at 11 06 03 PM" src="https://github.com/user-attachments/assets/64d3cb7e-a7c0-4b18-baea-a1126838318f" />
+<img width="773" height="730" alt="Screenshot 2026-08-18 at 11 08 33 PM" src="https://github.com/user-attachments/assets/beeb785c-d513-48b1-9fca-a2e61a790ceb" />
+
+### c: Dynamic Script Generation & Execution
+
+<img width="1440" height="900" alt="Screenshot 2026-08-18 at 11 11 56 PM" src="https://github.com/user-attachments/assets/4602bf9f-40e9-4ba4-9672-b91b8f203d4d" />
+
+### d: Verification & Comparison
+
+<img width="1440" height="900" alt="Screenshot 2026-08-18 at 11 15 08 PM" src="https://github.com/user-attachments/assets/51e3b9a2-c5c6-4ab6-9e8a-e1a38df7d74f" />
+<img width="1440" height="900" alt="Screenshot 2026-08-18 at 11 15 25 PM" src="https://github.com/user-attachments/assets/b11930f8-f9c8-461a-9b04-f16921bdbe32" />
