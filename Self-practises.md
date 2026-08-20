@@ -294,3 +294,70 @@ In our database, we had an existing main schema named `ISM_ADMIN` with several b
 
 <img width="1440" height="900" alt="Screenshot 2026-08-18 at 11 15 08 PM" src="https://github.com/user-attachments/assets/51e3b9a2-c5c6-4ab6-9e8a-e1a38df7d74f" />
 <img width="1440" height="900" alt="Screenshot 2026-08-18 at 11 15 25 PM" src="https://github.com/user-attachments/assets/b11930f8-f9c8-461a-9b04-f16921bdbe32" />
+
+
+***
+## Truncating a table with Foreign Key | Create Public Synonyms for 10 tables | Connect sqlplus without `. oraenv`
+
+### Truncating a Parent Table with Foreign Key Dependencies
+
+* Step 1: Attempting to direct truncate and observe the error
+
+<img width="1440" height="261" alt="Screenshot 2026-08-21 at 12 58 59 AM" src="https://github.com/user-attachments/assets/ac09a402-428f-4861-a05d-7e105a49e54d" />
+
+> Why it failed: Oracle does not allow deleting all rows from a parent table while another table is actively watching/referencing its Primary Key.
+
+* Step 2: Find the Primary Key Name on DEPT
+
+<img width="1440" height="111" alt="Screenshot 2026-08-21 at 1 03 16 AM" src="https://github.com/user-attachments/assets/af3a4b49-d359-4d61-83df-95f60bee36ec" />
+
+* Step 3: Find the Dependent Foreign Key
+
+<img width="1440" height="111" alt="Screenshot 2026-08-21 at 1 05 20 AM" src="https://github.com/user-attachments/assets/fa085ed5-cc56-4b42-b5e5-4d10f4148239" />
+
+> Output:
+> Child Table: `EMP`
+> Foreign Key Constraint Name: `FK_DEPTNO`
+> Key Concept: The Foreign Key rule physically lives on the child table `EMP`, which is why we have to alter EMP to disable it.
+
+* Step 4: Disable the Foreign Key on EMP
+
+<img width="1440" height="72" alt="Screenshot 2026-08-21 at 1 08 25 AM" src="https://github.com/user-attachments/assets/92b3deef-98ed-4e7a-8cba-3319e7431b9c" />
+
+* Step 5: Truncate the Parent Table (DEPT)
+
+<img width="1440" height="208" alt="Screenshot 2026-08-21 at 1 09 14 AM" src="https://github.com/user-attachments/assets/b52c0b4b-bb24-4615-8652-6628dd47423e" />
+
+### Create Public Synonyms for 10 tables at once
+
+* Step 1: connected as sysdba and generated a script using `spool`
+
+<img width="1440" height="435" alt="Screenshot 2026-08-21 at 2 13 27 AM" src="https://github.com/user-attachments/assets/3f773089-7084-4f43-9af3-deb81ea3cbec" />
+
+* Step 2: Executed the file
+
+<img width="1440" height="628" alt="Screenshot 2026-08-21 at 2 14 57 AM" src="https://github.com/user-attachments/assets/55580782-fdd5-4512-b017-496ccbedfb17" />
+
+* Step 3: Verified
+
+<img width="1440" height="713" alt="Screenshot 2026-08-21 at 2 19 37 AM" src="https://github.com/user-attachments/assets/6c7a3c40-1b87-4496-a411-929f079daade" />
+
+### Without setting environment how to connect to sqlplus 
+
+* Step 1: Find Current Environment Values First and notes down their values 
+
+<img width="1440" height="148" alt="Screenshot 2026-08-21 at 2 31 39 AM" src="https://github.com/user-attachments/assets/fb1b1274-76fd-406d-8523-e209bc9ae7e2" />
+
+* Step 2: Edit the `~/.bash_profile` File
+
+<img width="1440" height="639" alt="Screenshot 2026-08-21 at 2 32 52 AM" src="https://github.com/user-attachments/assets/bc98780d-1227-4faf-85a5-691cd3227e64" />
+
+* Step 3: Add the Oracle Environment Variables at the Bottom and alias sqlplus
+
+<img width="1440" height="639" alt="Screenshot 2026-08-21 at 2 34 13 AM" src="https://github.com/user-attachments/assets/9fb1300b-259c-4cd1-b050-9678d3f7b806" />
+
+* Step 4: Reload the Profile and Reconnect and Test It Without `. oraenv`
+
+<img width="1440" height="383" alt="Screenshot 2026-08-21 at 2 35 29 AM" src="https://github.com/user-attachments/assets/de02b85a-52f5-43fc-b9c5-71f057183414" />
+
+***
